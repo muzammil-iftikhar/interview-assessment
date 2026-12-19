@@ -1,7 +1,7 @@
 # ADR-0001: Store Item Tags as a PostgreSQL ARRAY(String) Column
 
 ## Status
-Proposed
+Accepted (implemented in PR #1, merged as edd3c41)
 
 ## Date
 2026-12-19

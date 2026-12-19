@@ -1,6 +1,6 @@
 # Feature Spec: Item Tags and Tag Filter (V1)
 
-Status: Proposed (awaiting review). References ADR `docs/adr/0001-item-tags-and-filter.md`.
+Status: Implemented (PR #1, merged as edd3c41). References ADR `docs/adr/0001-item-tags-and-filter.md`.
 
 ## Problem
 The FastAPI full-stack template demo has items with only title/description. Interviewers need a
