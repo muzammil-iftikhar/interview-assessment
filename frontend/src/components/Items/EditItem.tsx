@@ -5,7 +5,7 @@ import { useState } from "react"
 import { useForm } from "react-hook-form"
 import { z } from "zod"
 
-import { type ItemPublic, ItemsService } from "@/client"
+import { type ItemPublic, ItemsService, type ItemUpdate } from "@/client"
 import { Button } from "@/components/ui/button"
 import {
   Dialog,
@@ -33,9 +33,19 @@ import { handleError } from "@/utils"
 const formSchema = z.object({
   title: z.string().min(1, { message: "Title is required" }),
   description: z.string().optional(),
+  tags: z.string().optional(),
 })
 
 type FormData = z.infer<typeof formSchema>
+
+type ItemUpdateWithTags = ItemUpdate & { tags?: Array<string> }
+type ItemPublicWithTags = ItemPublic & { tags?: Array<string> }
+
+const parseTags = (value?: string) =>
+  (value ?? "")
+    .split(",")
+    .map((tag) => tag.trim())
+    .filter(Boolean)
 
 interface EditItemProps {
   item: ItemPublic
@@ -54,11 +64,12 @@ const EditItem = ({ item, onSuccess }: EditItemProps) => {
     defaultValues: {
       title: item.title,
       description: item.description ?? undefined,
+      tags: ((item as ItemPublicWithTags).tags ?? []).join(", "),
     },
   })
 
   const mutation = useMutation({
-    mutationFn: (data: FormData) =>
+    mutationFn: (data: ItemUpdateWithTags) =>
       ItemsService.updateItem({ path: { id: item.id }, body: data }),
     onSuccess: () => {
       showSuccessToast("Item updated successfully")
@@ -72,7 +83,7 @@ const EditItem = ({ item, onSuccess }: EditItemProps) => {
   })
 
   const onSubmit = (data: FormData) => {
-    mutation.mutate(data)
+    mutation.mutate({ ...data, tags: parseTags(data.tags) })
   }
 
   return (
@@ -118,6 +129,24 @@ const EditItem = ({ item, onSuccess }: EditItemProps) => {
                     <FormLabel>Description</FormLabel>
                     <FormControl>
                       <Input placeholder="Description" type="text" {...field} />
+                    </FormControl>
+                    <FormMessage />
+                  </FormItem>
+                )}
+              />
+
+              <FormField
+                control={form.control}
+                name="tags"
+                render={({ field }) => (
+                  <FormItem>
+                    <FormLabel>Tags</FormLabel>
+                    <FormControl>
+                      <Input
+                        placeholder="Tags (comma-separated)"
+                        type="text"
+                        {...field}
+                      />
                     </FormControl>
                     <FormMessage />
                   </FormItem>

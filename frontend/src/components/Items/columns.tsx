@@ -3,10 +3,13 @@ import { Check, Copy } from "lucide-react"
 
 import type { ItemPublic } from "@/client"
 import type { DataTableFeatures } from "@/components/Common/DataTable"
+import { Badge } from "@/components/ui/badge"
 import { Button } from "@/components/ui/button"
 import { useCopyToClipboard } from "@/hooks/useCopyToClipboard"
 import { cn } from "@/lib/utils"
 import { ItemActionsMenu } from "./ItemActionsMenu"
+
+type ItemPublicWithTags = ItemPublic & { tags?: Array<string> }
 
 function CopyId({ id }: { id: string }) {
   const [copiedText, copy] = useCopyToClipboard()
@@ -59,6 +62,25 @@ export const columns: ColumnDef<DataTableFeatures, ItemPublic>[] = [
         >
           {description || "No description"}
         </span>
+      )
+    },
+  },
+  {
+    id: "tags",
+    header: "Tags",
+    cell: ({ row }) => {
+      const tags = (row.original as ItemPublicWithTags).tags ?? []
+      if (tags.length === 0) {
+        return <span className="text-muted-foreground italic">No tags</span>
+      }
+      return (
+        <div className="flex flex-wrap gap-1">
+          {tags.map((tag) => (
+            <Badge key={tag} variant="secondary">
+              {tag}
+            </Badge>
+          ))}
+        </div>
       )
     },
   },

@@ -1,0 +1,336 @@
+name: Judge
+
+on:
+  pull_request:
+    branches:
+      - master
+    types: [opened, synchronize, reopened]
+  push:
+    branches:
+      - master
+
+permissions: {}
+
+env:
+  FAIL_ON: high
+  MAX_DIFF_BYTES: "160000"
+
+jobs:
+  review:
+    name: Judge review
+    # pull_request runs with secrets only for branches of this repository; fork PRs are
+    # reviewed manually. Never switch this trigger to pull_request_target.
+    if: vars.JUDGE_ENABLED == 'true' && (github.event_name == 'push' || github.event.pull_request.head.repo.full_name == github.repository)
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    permissions:
+      contents: read
+    outputs:
+      verdict: ${{ steps.verdict.outputs.verdict || steps.nothing.outputs.verdict }}
+      security_status: ${{ steps.verdict.outputs.security_status || steps.nothing.outputs.security_status }}
+      edge_status: ${{ steps.verdict.outputs.edge_status || steps.nothing.outputs.edge_status }}
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+
+      - name: Prepare pinned skill and diff base
+        id: prep
+        env:
+          EVENT_NAME: ${{ github.event_name }}
+          BASE_BRANCH: ${{ github.base_ref }}
+          PUSH_BEFORE: ${{ github.event.before }}
+        run: |
+          set -euo pipefail
+          if [ "$EVENT_NAME" = "pull_request" ]; then
+            PACKET_BASE="origin/$BASE_BRANCH"
+            SKILL_REF="origin/$BASE_BRANCH"
+          else
+            PACKET_BASE="$PUSH_BEFORE"
+            SKILL_REF="$PUSH_BEFORE"
+            if [ -z "$PUSH_BEFORE" ] || [ "$PUSH_BEFORE" = "0000000000000000000000000000000000000000" ] || ! git cat-file -e "${PUSH_BEFORE}^{commit}" 2>/dev/null; then
+              PACKET_BASE="HEAD~1"
+              SKILL_REF="HEAD~1"
+            fi
+          fi
+          if ! git cat-file -e "${PACKET_BASE}^{commit}" 2>/dev/null; then
+            echo "::error::Cannot resolve diff base ${PACKET_BASE}"
+            exit 1
+          fi
+          # Take the review scripts and instructions from the target branch/base commit,
+          # never from the head of the change under review.
+          mkdir -p "$RUNNER_TEMP/audit-skill"
+          git archive "$SKILL_REF" .agents/skills/security-audit | tar -x -C "$RUNNER_TEMP/audit-skill"
+          SKILL_DIR="$RUNNER_TEMP/audit-skill/.agents/skills/security-audit"
+          test -f "$SKILL_DIR/diff-review/build-packet.cjs"
+          test -f "$SKILL_DIR/diff-review/gate.cjs"
+          echo "packet_base=$PACKET_BASE" >> "$GITHUB_OUTPUT"
+          echo "skill_dir=$SKILL_DIR" >> "$GITHUB_OUTPUT"
+
+      - name: Build review packets
+        id: packet
+        env:
+          SKILL_DIR: ${{ steps.prep.outputs.skill_dir }}
+          PACKET_BASE: ${{ steps.prep.outputs.packet_base }}
+        run: |
+          set -euo pipefail
+          OUT="$RUNNER_TEMP/out"
+          mkdir -p "$OUT"
+          : > "$OUT/security-comment.md"
+          : > "$OUT/edge-comment.md"
+          : > "$OUT/security.sarif"
+          : > "$OUT/edge.sarif"
+          cat > "$RUNNER_TEMP/edge-case-instructions.md" <<'EOF'
+          # Edge-case review of one change
+
+          You are the edge-case reviewer in the pull-request pipeline of this repository. A separate security reviewer runs the Cloudflare security-audit pass; do not duplicate security-only findings, but report a security defect when it is also a blocking correctness defect. The review is read-only and defensive.
+
+          Review the change for introduced defects in these dimensions:
+          - correctness: logic errors, off-by-one, wrong defaults, unhandled edge inputs, error handling
+          - API contract: request/response schema compatibility, status codes, query params, pagination, existing clients
+          - DB/migration compatibility: Alembic upgrade/downgrade, backfills, NOT NULL/server defaults, Postgres-specific SQL
+          - authorization / IDOR: owner scoping, superuser paths, 403 vs 404, user isolation
+          - tests: missing or broken tests for the new behavior, tests that would fail
+          - concurrency: races, lost updates, duplicate writes
+          - performance: N+1 queries, full scans, unbounded loops
+
+          Rules:
+          - Report only defects introduced or exposed by this change, not pre-existing issues the change does not worsen.
+          - Reply with a single JSON object matching the diff-review schema: {"findings": [...], "notes": "..."}.
+          - Use severity "high" ONLY for a defect that is security, data loss, a broken API contract, or a failing/broken test. Use "medium" or "low" for all other findings (performance, style, non-blocking concurrency concerns). Other findings are advisory and must not block.
+          - For each finding fill: title, severity, confidence, change ("introduced" or "exposed"), category ("correctness", "api-contract", "db-migration", "authz", "authz-idor", "tests", "concurrency", "performance", "data-loss"), file, line, attacker (the actor or input that triggers it), path, missing_control (the missing or wrong check), impact, fix.
+          - Keep findings to at most 30; put other observations in notes. A clean change returns {"findings": []}.
+          EOF
+          set +e
+          node "$SKILL_DIR/diff-review/build-packet.cjs" --base "$PACKET_BASE" --head HEAD \
+            --out "$OUT/security-packet.md" --meta "$OUT/security-meta.json" \
+            --max-diff-bytes "$MAX_DIFF_BYTES" --budget 40
+          status=$?
+          set -e
+          echo "security_build_status=$status" >> "$GITHUB_OUTPUT"
+          if [ "$status" -eq 10 ]; then
+            echo "nothing=true" >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
+          if [ "$status" -ne 0 ]; then
+            echo "::error::build-packet failed with status $status"
+            exit 1
+          fi
+          echo "nothing=false" >> "$GITHUB_OUTPUT"
+          node "$SKILL_DIR/diff-review/build-packet.cjs" --base "$PACKET_BASE" --head HEAD \
+            --out "$OUT/edge-case-packet.md" --meta "$OUT/edge-meta.json" \
+            --instructions "$RUNNER_TEMP/edge-case-instructions.md" \
+            --max-diff-bytes "$MAX_DIFF_BYTES" --budget 40
+
+      - name: Handle nothing to review
+        id: nothing
+        if: steps.packet.outputs.nothing == 'true'
+        run: |
+          set -euo pipefail
+          OUT="$RUNNER_TEMP/out"
+          {
+            echo "## Judge verdict: ACCEPT"
+            echo
+            echo "Nothing to review: the change holds no security-relevant source files (only documentation, tests, lockfiles, generated or binary files)."
+          } > "$OUT/judge-comment.md"
+          printf '{"verdict":"ACCEPT","security_status":0,"edge_status":0,"nothing_to_review":true}\n' > "$OUT/judge-result.json"
+          echo "verdict=ACCEPT" >> "$GITHUB_OUTPUT"
+          echo "security_status=0" >> "$GITHUB_OUTPUT"
+          echo "edge_status=0" >> "$GITHUB_OUTPUT"
+
+      - name: Run security judge
+        if: steps.packet.outputs.nothing == 'false'
+        env:
+          MODEL_API_KEY: ${{ secrets.MODEL_API_KEY }}
+          JUDGE_AGENT_CMD: ${{ vars.JUDGE_AGENT_CMD }}
+        run: |
+          set -euo pipefail
+          OUT="$RUNNER_TEMP/out"
+          : > "$OUT/security-output.txt"
+          if [ -z "${JUDGE_AGENT_CMD:-}" ]; then
+            echo "::warning::JUDGE_AGENT_CMD repository variable is not set; the security review did not run."
+            exit 0
+          fi
+          bash -c "$JUDGE_AGENT_CMD" < "$OUT/security-packet.md" > "$OUT/security-output.txt" || : > "$OUT/security-output.txt"
+
+      - name: Run edge-case judge
+        if: steps.packet.outputs.nothing == 'false'
+        env:
+          MODEL_API_KEY: ${{ secrets.MODEL_API_KEY }}
+          JUDGE_AGENT_CMD: ${{ vars.JUDGE_AGENT_CMD }}
+        run: |
+          set -euo pipefail
+          OUT="$RUNNER_TEMP/out"
+          : > "$OUT/edge-output.txt"
+          if [ -z "${JUDGE_AGENT_CMD:-}" ]; then
+            echo "::warning::JUDGE_AGENT_CMD repository variable is not set; the edge-case review did not run."
+            exit 0
+          fi
+          bash -c "$JUDGE_AGENT_CMD" < "$OUT/edge-case-packet.md" > "$OUT/edge-output.txt" || : > "$OUT/edge-output.txt"
+
+      - name: Run gates and compute verdict
+        id: verdict
+        if: steps.packet.outputs.nothing == 'false'
+        env:
+          SKILL_DIR: ${{ steps.prep.outputs.skill_dir }}
+        run: |
+          set -uo pipefail
+          OUT="$RUNNER_TEMP/out"
+          set +e
+          node "$SKILL_DIR/diff-review/gate.cjs" --input "$OUT/security-output.txt" \
+            --meta "$OUT/security-meta.json" --repo . --fail-on "$FAIL_ON" \
+            --markdown "$OUT/security-comment.md" --sarif "$OUT/security.sarif" \
+            --json "$OUT/security-result.json" --github-annotations
+          sec=$?
+          node "$SKILL_DIR/diff-review/gate.cjs" --input "$OUT/edge-output.txt" \
+            --meta "$OUT/edge-meta.json" --repo . --fail-on "$FAIL_ON" \
+            --markdown "$OUT/edge-comment.md" --sarif "$OUT/edge.sarif" \
+            --json "$OUT/edge-result.json" --github-annotations
+          edge=$?
+          set -e
+          verdict="ACCEPT"
+          if [ "$sec" -ne 0 ] || [ "$edge" -ne 0 ]; then
+            verdict="REJECT"
+          fi
+          {
+            echo "## Judge verdict: $verdict"
+            echo
+            echo "- Security diff review gate exit: \`$sec\`"
+            echo "- Edge-case review gate exit: \`$edge\`"
+            echo
+            if [ "$verdict" = "ACCEPT" ]; then
+              echo "ACCEPT is required to merge. Board: move the linked card to \`Done\`."
+            else
+              echo "REJECT blocks merge. Board: keep the linked card in \`Changes Requested\` until a new commit fixes the blocking findings, then re-run the judge on the fix."
+              echo
+              echo "Only Critical/High findings block (\`--fail-on high\`). Medium, Low, and advisory findings are reported but do not block. A gate exit of 2 or 4 means the review did not complete or did not cover the whole diff; that also fails closed as REJECT."
+            fi
+            echo
+            echo "## Security diff review"
+            echo
+            if [ -s "$OUT/security-comment.md" ]; then cat "$OUT/security-comment.md"; else echo "No security review comment was written."; fi
+            echo
+            echo "## Edge-case review (correctness and adjacent dimensions)"
+            echo
+            if [ -s "$OUT/edge-comment.md" ]; then cat "$OUT/edge-comment.md"; else echo "No edge-case review comment was written."; fi
+          } > "$OUT/judge-comment.md"
+          printf '{"verdict":"%s","security_status":%d,"edge_status":%d,"nothing_to_review":false}\n' \
+            "$verdict" "$sec" "$edge" > "$OUT/judge-result.json"
+          echo "verdict=$verdict" >> "$GITHUB_OUTPUT"
+          echo "security_status=$sec" >> "$GITHUB_OUTPUT"
+          echo "edge_status=$edge" >> "$GITHUB_OUTPUT"
+
+      - name: Upload judge results
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: judge-result
+          if-no-files-found: ignore
+          retention-days: 5
+          path: |
+            ${{ runner.temp }}/out/judge-comment.md
+            ${{ runner.temp }}/out/judge-result.json
+            ${{ runner.temp }}/out/security-comment.md
+            ${{ runner.temp }}/out/edge-comment.md
+            ${{ runner.temp }}/out/security.sarif
+            ${{ runner.temp }}/out/edge.sarif
+
+      - name: Enforce judge verdict
+        if: steps.packet.outputs.nothing == 'false'
+        env:
+          VERDICT: ${{ steps.verdict.outputs.verdict }}
+        run: |
+          if [ "$VERDICT" != "ACCEPT" ]; then
+            echo "::error::Judge verdict is ${VERDICT:-unknown}"
+            exit 1
+          fi
+
+  comment:
+    name: Post judge verdict
+    needs: review
+    if: vars.JUDGE_ENABLED == 'true' && always() && github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name == github.repository && needs.review.result != 'skipped'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      pull-requests: write
+    steps:
+      - name: Download judge results
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: judge-result
+        continue-on-error: true
+
+      - name: Post verdict comment
+        env:
+          GH_TOKEN: ${{ github.token }}
+          PR_NUMBER: ${{ github.event.pull_request.number }}
+          REPOSITORY: ${{ github.repository }}
+        run: |
+          if [ ! -s judge-comment.md ]; then
+            echo "No judge comment to post."
+            exit 0
+          fi
+          gh pr comment "$PR_NUMBER" --repo "$REPOSITORY" --body-file judge-comment.md
+
+  revert:
+    name: Open revert PR
+    needs: review
+    if: vars.JUDGE_ENABLED == 'true' && always() && github.event_name == 'push' && needs.review.outputs.verdict == 'REJECT' && (needs.review.outputs.security_status == '1' || needs.review.outputs.edge_status == '1')
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: write
+      pull-requests: write
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+
+      - name: Download judge results
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: judge-result
+
+      - name: Create revert branch and PR
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPOSITORY: ${{ github.repository }}
+          RUN_ID: ${{ github.run_id }}
+          RUN_ATTEMPT: ${{ github.run_attempt }}
+          PUSH_BEFORE: ${{ github.event.before }}
+          SERVER_URL: ${{ github.server_url }}
+        run: |
+          set -euo pipefail
+          gh auth setup-git
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          short_sha="$(git rev-parse --short HEAD)"
+          branch="revert/judge-${short_sha}-${RUN_ID}-${RUN_ATTEMPT}"
+          git switch -c "$branch"
+          if [ "$(git rev-list --parents -n 1 HEAD | wc -w)" -gt 2 ]; then
+            git revert --no-edit -m 1 HEAD
+          elif [ -n "$PUSH_BEFORE" ] && [ "$PUSH_BEFORE" != "0000000000000000000000000000000000000000" ] && git cat-file -e "${PUSH_BEFORE}^{commit}" 2>/dev/null; then
+            git revert --no-edit "$PUSH_BEFORE..HEAD"
+          else
+            git revert --no-edit HEAD
+          fi
+          git push origin "$branch"
+          {
+            echo "The post-merge judge audit rejected the push to \`master\` at \`${short_sha}\`."
+            echo
+            echo "Workflow run: ${SERVER_URL}/${REPOSITORY}/actions/runs/${RUN_ID}"
+            echo
+            echo "This PR reverts the rejected change. Review the judge findings in the workflow artifact and run logs before merging."
+            echo
+            echo "Result:"
+            echo '\`\`\`json'
+            cat judge-result.json 2>/dev/null || true
+            echo '\`\`\`'
+          } > "$RUNNER_TEMP/revert-body.md"
+          gh pr create --repo "$REPOSITORY" --base master --head "$branch" \
+            --title "revert: post-merge judge REJECT (${short_sha})" \
+            --body-file "$RUNNER_TEMP/revert-body.md"

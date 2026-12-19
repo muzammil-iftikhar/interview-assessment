@@ -33,9 +33,17 @@ import { handleError } from "@/utils"
 const formSchema = z.object({
   title: z.string().min(1, { message: "Title is required" }),
   description: z.string().optional(),
+  tags: z.string().optional(),
 })
 
 type FormData = z.infer<typeof formSchema>
+type ItemCreateWithTags = ItemCreate & { tags?: Array<string> }
+
+const parseTags = (value?: string) =>
+  (value ?? "")
+    .split(",")
+    .map((tag) => tag.trim())
+    .filter(Boolean)
 
 const AddItem = () => {
   const [isOpen, setIsOpen] = useState(false)
@@ -49,11 +57,13 @@ const AddItem = () => {
     defaultValues: {
       title: "",
       description: "",
+      tags: "",
     },
   })
 
   const mutation = useMutation({
-    mutationFn: (data: ItemCreate) => ItemsService.createItem({ body: data }),
+    mutationFn: (data: ItemCreateWithTags) =>
+      ItemsService.createItem({ body: data }),
     onSuccess: () => {
       showSuccessToast("Item created successfully")
       form.reset()
@@ -66,7 +76,7 @@ const AddItem = () => {
   })
 
   const onSubmit = (data: FormData) => {
-    mutation.mutate(data)
+    mutation.mutate({ ...data, tags: parseTags(data.tags) })
   }
 
   return (
@@ -116,6 +126,24 @@ const AddItem = () => {
                     <FormLabel>Description</FormLabel>
                     <FormControl>
                       <Input placeholder="Description" type="text" {...field} />
+                    </FormControl>
+                    <FormMessage />
+                  </FormItem>
+                )}
+              />
+
+              <FormField
+                control={form.control}
+                name="tags"
+                render={({ field }) => (
+                  <FormItem>
+                    <FormLabel>Tags</FormLabel>
+                    <FormControl>
+                      <Input
+                        placeholder="Tags (comma-separated)"
+                        type="text"
+                        {...field}
+                      />
                     </FormControl>
                     <FormMessage />
                   </FormItem>

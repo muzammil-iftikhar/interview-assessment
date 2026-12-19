@@ -3,8 +3,12 @@ import uuid
 from fastapi.testclient import TestClient
 from sqlmodel import Session
 
+from app import crud
 from app.core.config import settings
+from app.models import Item, ItemCreate
 from tests.utils.item import create_random_item
+from tests.utils.user import create_random_user
+from tests.utils.utils import random_lower_string
 
 
 def test_create_item(
@@ -162,3 +166,358 @@ def test_delete_item_not_enough_permissions(
     assert response.status_code == 403
     content = response.json()
     assert content["detail"] == "Not enough permissions"
+
+
+def _create_item(
+    client: TestClient,
+    headers: dict[str, str],
+    *,
+    tags: list[str],
+    title: str | None = None,
+) -> dict:
+    data = {
+        "title": title or random_lower_string(),
+        "description": "Tagged item",
+        "tags": tags,
+    }
+    response = client.post(
+        f"{settings.API_V1_STR}/items/",
+        headers=headers,
+        json=data,
+    )
+    assert response.status_code == 200
+    return response.json()
+
+
+def test_create_item_with_tags(
+    client: TestClient, superuser_token_headers: dict[str, str], db: Session
+) -> None:
+    tags = [f"work-{uuid.uuid4().hex}", "urgent"]
+    content = _create_item(client, superuser_token_headers, tags=tags)
+    assert content["tags"] == tags
+
+    stored = db.get(Item, uuid.UUID(content["id"]))
+    assert stored is not None
+    assert stored.tags == tags
+
+    response = client.get(
+        f"{settings.API_V1_STR}/items/{content['id']}",
+        headers=superuser_token_headers,
+    )
+    assert response.status_code == 200
+    assert response.json()["tags"] == tags
+
+
+def test_create_item_without_tags_defaults_to_empty_list(
+    client: TestClient, superuser_token_headers: dict[str, str]
+) -> None:
+    data = {"title": random_lower_string(), "description": "No tags"}
+    response = client.post(
+        f"{settings.API_V1_STR}/items/",
+        headers=superuser_token_headers,
+        json=data,
+    )
+    assert response.status_code == 200
+    assert response.json()["tags"] == []
+
+
+def test_create_item_normalizes_tags(
+    client: TestClient, superuser_token_headers: dict[str, str]
+) -> None:
+    content = _create_item(
+        client,
+        superuser_token_headers,
+        tags=[" work ", "Work", "", "   ", "work", "Work"],
+    )
+    assert content["tags"] == ["work", "Work"]
+
+
+def test_update_item_replaces_and_clears_tags(
+    client: TestClient, superuser_token_headers: dict[str, str]
+) -> None:
+    item = _create_item(client, superuser_token_headers, tags=["old"])
+
+    response = client.put(
+        f"{settings.API_V1_STR}/items/{item['id']}",
+        headers=superuser_token_headers,
+        json={"title": "Updated", "tags": [" b ", "b", "a", "  "]},
+    )
+    assert response.status_code == 200
+    assert response.json()["tags"] == ["b", "a"]
+
+    response = client.put(
+        f"{settings.API_V1_STR}/items/{item['id']}",
+        headers=superuser_token_headers,
+        json={"tags": []},
+    )
+    assert response.status_code == 200
+    assert response.json()["tags"] == []
+
+
+def test_update_item_without_tags_preserves_tags(
+    client: TestClient, superuser_token_headers: dict[str, str]
+) -> None:
+    tags = [f"keep-{uuid.uuid4().hex}"]
+    item = _create_item(client, superuser_token_headers, tags=tags)
+
+    response = client.put(
+        f"{settings.API_V1_STR}/items/{item['id']}",
+        headers=superuser_token_headers,
+        json={"title": "Title only"},
+    )
+    assert response.status_code == 200
+    content = response.json()
+    assert content["title"] == "Title only"
+    assert content["tags"] == tags
+
+
+def test_update_item_normalizes_replacement_tags(
+    client: TestClient, superuser_token_headers: dict[str, str]
+) -> None:
+    item = _create_item(client, superuser_token_headers, tags=["old"])
+    response = client.put(
+        f"{settings.API_V1_STR}/items/{item['id']}",
+        headers=superuser_token_headers,
+        json={"tags": [" x ", "", "X", "x", "y"]},
+    )
+    assert response.status_code == 200
+    assert response.json()["tags"] == ["x", "X", "y"]
+
+
+def test_update_item_rejects_null_tags(
+    client: TestClient, superuser_token_headers: dict[str, str]
+) -> None:
+    tags = [f"keep-{uuid.uuid4().hex}"]
+    item = _create_item(client, superuser_token_headers, tags=tags)
+
+    response = client.put(
+        f"{settings.API_V1_STR}/items/{item['id']}",
+        headers=superuser_token_headers,
+        json={"tags": None},
+    )
+    assert response.status_code == 422
+
+    response = client.get(
+        f"{settings.API_V1_STR}/items/{item['id']}",
+        headers=superuser_token_headers,
+    )
+    assert response.status_code == 200
+    assert response.json()["tags"] == tags
+
+
+def test_read_items_filter_by_tag(
+    client: TestClient, superuser_token_headers: dict[str, str]
+) -> None:
+    tag = f"match-{uuid.uuid4().hex}"
+    matching = _create_item(client, superuser_token_headers, tags=[tag, "other"])
+    other = _create_item(client, superuser_token_headers, tags=["different"])
+
+    response = client.get(
+        f"{settings.API_V1_STR}/items/",
+        headers=superuser_token_headers,
+        params={"tag": tag},
+    )
+    assert response.status_code == 200
+    content = response.json()
+    assert content["count"] == 1
+    returned_ids = [item["id"] for item in content["data"]]
+    assert returned_ids == [matching["id"]]
+    assert other["id"] not in returned_ids
+
+
+def test_read_items_filter_by_tag_no_match(
+    client: TestClient, superuser_token_headers: dict[str, str]
+) -> None:
+    _create_item(client, superuser_token_headers, tags=[f"present-{uuid.uuid4().hex}"])
+    response = client.get(
+        f"{settings.API_V1_STR}/items/",
+        headers=superuser_token_headers,
+        params={"tag": f"missing-{uuid.uuid4().hex}"},
+    )
+    assert response.status_code == 200
+    assert response.json() == {"data": [], "count": 0}
+
+
+def test_read_items_filter_by_tag_is_case_sensitive(
+    client: TestClient, superuser_token_headers: dict[str, str]
+) -> None:
+    tag = f"case-{uuid.uuid4().hex}"
+    _create_item(client, superuser_token_headers, tags=[tag])
+
+    response = client.get(
+        f"{settings.API_V1_STR}/items/",
+        headers=superuser_token_headers,
+        params={"tag": tag.upper()},
+    )
+    assert response.status_code == 200
+    assert response.json() == {"data": [], "count": 0}
+
+    response = client.get(
+        f"{settings.API_V1_STR}/items/",
+        headers=superuser_token_headers,
+        params={"tag": f"  {tag}  "},
+    )
+    assert response.status_code == 200
+    assert response.json()["count"] == 1
+    assert response.json()["data"][0]["tags"] == [tag]
+
+
+def test_read_items_filter_blank_tag_returns_unfiltered(
+    client: TestClient, superuser_token_headers: dict[str, str]
+) -> None:
+    tag = f"blank-{uuid.uuid4().hex}"
+    item = _create_item(client, superuser_token_headers, tags=[tag])
+
+    baseline = client.get(
+        f"{settings.API_V1_STR}/items/", headers=superuser_token_headers
+    )
+    assert baseline.status_code == 200
+    baseline_content = baseline.json()
+    assert item["id"] in [i["id"] for i in baseline_content["data"]]
+
+    for params in ({}, {"tag": ""}, {"tag": "   "}):
+        response = client.get(
+            f"{settings.API_V1_STR}/items/",
+            headers=superuser_token_headers,
+            params=params,
+        )
+        assert response.status_code == 200
+        content = response.json()
+        assert content["count"] == baseline_content["count"]
+        assert [i["id"] for i in content["data"]] == [
+            i["id"] for i in baseline_content["data"]
+        ]
+
+
+def test_read_items_filter_paginates_and_counts(
+    client: TestClient, superuser_token_headers: dict[str, str]
+) -> None:
+    tag = f"page-{uuid.uuid4().hex}"
+    matching_ids = {
+        _create_item(client, superuser_token_headers, tags=[tag])["id"]
+        for _ in range(3)
+    }
+    _create_item(client, superuser_token_headers, tags=[f"other-{uuid.uuid4().hex}"])
+
+    first = client.get(
+        f"{settings.API_V1_STR}/items/",
+        headers=superuser_token_headers,
+        params={"tag": tag, "skip": 0, "limit": 2},
+    )
+    assert first.status_code == 200
+    first_content = first.json()
+    assert first_content["count"] == 3
+    assert len(first_content["data"]) == 2
+    first_ids = {item["id"] for item in first_content["data"]}
+    assert first_ids <= matching_ids
+
+    second = client.get(
+        f"{settings.API_V1_STR}/items/",
+        headers=superuser_token_headers,
+        params={"tag": tag, "skip": 2, "limit": 2},
+    )
+    assert second.status_code == 200
+    second_content = second.json()
+    assert second_content["count"] == 3
+    assert len(second_content["data"]) == 1
+    second_ids = {item["id"] for item in second_content["data"]}
+    assert second_ids <= matching_ids
+    assert first_ids.isdisjoint(second_ids)
+    assert first_ids | second_ids == matching_ids
+
+
+def test_read_items_filter_by_tag_sql_injection_payloads(
+    client: TestClient,
+    normal_user_token_headers: dict[str, str],
+    db: Session,
+) -> None:
+    valid_tag = f"valid-{uuid.uuid4().hex}"
+    own_item = _create_item(client, normal_user_token_headers, tags=[valid_tag])
+
+    other_user = create_random_user(db)
+    other_item = crud.create_item(
+        session=db,
+        item_in=ItemCreate(
+            title=random_lower_string(), description="other owner", tags=[valid_tag]
+        ),
+        owner_id=other_user.id,
+    )
+    for payload in ("x' OR '1'='1", "x' OR 1=1 --"):
+        response = client.get(
+            f"{settings.API_V1_STR}/items/",
+            headers=normal_user_token_headers,
+            params={"tag": payload},
+        )
+        assert response.status_code == 200
+        assert response.json() == {"data": [], "count": 0}
+
+    response = client.get(
+        f"{settings.API_V1_STR}/items/",
+        headers=normal_user_token_headers,
+        params={"tag": valid_tag},
+    )
+    assert response.status_code == 200
+    content = response.json()
+    assert content["count"] == 1
+    assert [item["id"] for item in content["data"]] == [own_item["id"]]
+    assert str(other_item.id) not in [item["id"] for item in content["data"]]
+
+
+def test_read_items_filter_by_tag_matches_literal_metacharacters(
+    client: TestClient, normal_user_token_headers: dict[str, str]
+) -> None:
+    payload = "x' OR '1'='1"
+    item = _create_item(client, normal_user_token_headers, tags=[payload])
+
+    response = client.get(
+        f"{settings.API_V1_STR}/items/",
+        headers=normal_user_token_headers,
+        params={"tag": payload},
+    )
+    assert response.status_code == 200
+    content = response.json()
+    assert content["count"] == 1
+    assert [i["id"] for i in content["data"]] == [item["id"]]
+
+
+def test_read_items_filter_respects_owner_scoping(
+    client: TestClient,
+    normal_user_token_headers: dict[str, str],
+    superuser_token_headers: dict[str, str],
+    db: Session,
+) -> None:
+    tag = f"scope-{uuid.uuid4().hex}"
+    own_item = _create_item(client, normal_user_token_headers, tags=[tag])
+
+    other_user = create_random_user(db)
+    other_item = crud.create_item(
+        session=db,
+        item_in=ItemCreate(
+            title=random_lower_string(), description="other owner", tags=[tag]
+        ),
+        owner_id=other_user.id,
+    )
+
+    response = client.get(
+        f"{settings.API_V1_STR}/items/",
+        headers=normal_user_token_headers,
+        params={"tag": tag},
+    )
+    assert response.status_code == 200
+    content = response.json()
+    assert content["count"] == 1
+    assert [item["id"] for item in content["data"]] == [own_item["id"]]
+    assert str(other_item.id) not in [item["id"] for item in content["data"]]
+
+    superuser_response = client.get(
+        f"{settings.API_V1_STR}/items/",
+        headers=superuser_token_headers,
+        params={"tag": tag},
+    )
+    assert superuser_response.status_code == 200
+    superuser_content = superuser_response.json()
+    assert superuser_content["count"] == 2
+    assert {item["id"] for item in superuser_content["data"]} == {
+        own_item["id"],
+        str(other_item.id),
+    }
