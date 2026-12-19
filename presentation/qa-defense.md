@@ -1,67 +1,76 @@
 # Q&A Defense — Part 1
 
-Crisp answers for the likely 10-minute Q&A. Cite repo evidence; flag honest gaps instead of bluffing.
+Short, plain answers for the likely SA-panel questions. Point to evidence where useful; flag honest gaps.
 
-## Strategy & architecture
+## Product & strategy
 
-**Q: Why this repo and architecture for the assessment?**
-A: It is the official `fastapi/full-stack-fastapi-template` fork, so the stack is realistic and already solves auth, migrations, generated client, tests, and Compose. That lets the demo focus on the vertical slice (tags + filter) and the agentic workflow instead of boilerplate. FastAPI + React served by one container + Postgres 18 is simple to reason about yet exercises schema, migration, API contract, UI, e2e, and CI/judge gates.
+**Q: What does the app do, and why this repo?**
+A: It is a deliberately simple multi-user item/task tracker: log in, create/edit/delete items with title, description and tags, filter by tag. React UI + FastAPI API + PostgreSQL in Docker. I used the official FastAPI full-stack template so auth, migrations, generated API client and tests were already solved — the demo is a realistic vertical slice used to show the agentic delivery lifecycle and architecture reasoning in a 2-day exercise. The same approach maps to enterprise workloads.
 
-**Q: Why tags stored as `ARRAY(VARCHAR)` and not JSONB or a join table?**
-A: ADR-0001: single-column migration, no new dependency, typed `list[str]` end-to-end, exact-match via `ARRAY.contains([tag])`. JSONB needs casting/operators; join table adds model/joins/migration for a demo whose only query is one exact tag. Trade-off: no GIN index yet → sequential scan; ADR documents adding `ix_item_tags_gin` later.
+**Q: Why tags stored the way they are (single column vs join table)?**
+A: The ADR chose the simplest shape that fits the only query (exact single-tag filter) and keeps one migration with no new dependency. Trade-off: no dedicated index yet → slower at volume; the ADR records adding an index when filter volume grows. A join table is the migration path if multi-tag or tag analytics become requirements.
 
 **Q: Why a fork + feature branch + PR instead of working on master?**
-A: PR #1 is the reviewable unit the judge gate runs on, and it keeps the seeded SQLi demo off `master`. Master only gets the fixed, accepted merge `edd3c41`.
+A: The PR is the reviewable unit the judge gate runs on, and it keeps the deliberately seeded bug off master. Master only receives the fixed, accepted, human-approved merge.
 
 **Q: Why three parallel worktrees instead of one agent doing everything?**
-A: The spec defines disjoint ownership: T1 `backend/**`, T2 `frontend/src+ tests` (excluding generated client), T3 Dockerfile/judge workflow/policy. Worktrees prevent cross-edit collisions; the orchestrator owns integration, client regeneration, tests, and `backlog/`. One card per task and board columns make progress auditable.
+A: Clear ownership: backend, frontend and ops cards touch disjoint areas. Worktrees prevent cross-edit collisions; one card per task and board columns make progress auditable; the orchestrator owns integration, tests and the board.
 
 ## Agent workflow & context
 
+**Q: How did you provide context to the agents?**
+A: Layered and in-repo: a project guide (scope, commands, approvals, security), feature spec + ADR (contract and chosen data shape), Backlog cards with descriptions/comments/acceptance criteria and status history, project-local skills and slash commands, MCP servers (GitHub, Context7 docs, chrome-devtools browser checks), and facts read directly from the repo.
+
 **Q: Why agent-skills instead of plain prompts or a custom framework?**
-A: Skills are versioned, project-local, composable instructions with scripts/checklists (`.agents/skills/`), so the workflow is reproducible and reviewable in git. Plain prompts drift and are hard to audit; a custom framework adds dependency/ops overhead for no gain. Cloudflare `security-audit` supplies the diff-review packet/gate scripts, and symlinked `fastapi`/`sqlmodel` package skills give framework-current guidance.
+A: Skills are versioned, project-local, composable instructions with checklists/scripts, so the workflow is reproducible and reviewable in git. Plain prompts drift and are hard to audit; a custom framework adds dependency and ops overhead for no gain. The Cloudflare security-audit skill supplies the diff-review packet and gate; framework package skills keep library guidance current.
 
-**Q: How is context provided to the agent?**
-A: Layered: project `AGENTS.md` (scope, commands, approvals, security), spec + ADR (contract and chosen schema), Backlog cards with descriptions/comments/acceptance criteria and status history, project-local skills and slash commands, MCP servers (Context7 for library docs, GitHub 47 tools, chrome-devtools for browser checks), and repo facts read directly from code/git.
+**Q: What are MCP servers and why use them?**
+A: Standard tool connections for the agent: GitHub for issues/PRs/reviews, Context7 for current library docs, chrome-devtools for real browser checks. They keep the agent grounded in live systems and current docs instead of memory.
 
-**Q: How are agent changes reviewed and validated?**
-A: Automated gates: Backend pytest (73 passed, 93% coverage), ruff/mypy, frontend build + lint, Playwright e2e (4 shards in CI), Docker Compose tests, pre-commit, zizmor (workflow security, actions pinned to SHAs), and the read-only judge (security diff-review + edge-case review, `gate.cjs --fail-on high`). Then human approval is required to merge to `master`.
+**Q: How did you validate and review agent work?**
+A: Automated gates first: backend tests (73 passing, 93% coverage), frontend build/lint, Playwright e2e (4 shards), Docker Compose test, workflow-security scan, pre-commit, and the read-only judge (security diff review + edge-case review, blocking on Critical/High). Then a human approves merge to master.
 
 **Q: What is automated vs where must a human approve?**
-A: Agents may edit code/tests/docs and run local Docker in the sandbox; orchestrator records board transitions via Backlog CLI; CI posts verdicts. Humans must approve merging to `master` after an ACCEPT verdict, deleting data, or touching non-sandbox environments. Judge itself is read-only (no shell/write/network).
+A: Agents may edit code/tests/docs and run local Docker in the sandbox; the board is updated via the Backlog CLI; CI posts verdicts. Humans must approve merging to master after an ACCEPT verdict, deleting data, or touching non-sandbox environments. The judge itself is read-only.
 
-**Q: How was the SQL injection seeded and controlled?**
-A: Deliberately on the feature branch only — commit `512097b` put a raw f-string in `items.py:31`; it is never on `master`. The judge caught it: 512097b got REJECT (security exit 1 CRITICAL, edge exit 1 HIGH, comment 7869267877) and card IA-9 moved to Changes Requested. Fix `1d6da93` parameterized it and added quote/SQLi regression tests; final ACCEPT at `ffb7db1`, merge `edd3c41`. If an injection ever reached `master`, the post-merge audit would open a revert PR, never force-push.
-
-## Security & delivery controls
+## Security & judge
 
 **Q: What is the security model?**
-A: JWT auth, password hashing, owner/superuser scoping with 403 vs 404, parameterized SQL only, secrets never committed. Judge pipeline: `pull_request` not `pull_request_target`, same-repo branches only (fork PRs skipped/manual), base-branch skill scripts pinned (never trust head), reviewers read-only with only `MODEL_API_KEY`, separate jobs for PR comment (`pull-requests: write`) and revert PR (`contents: write`, `pull-requests: write`), workflow actions pinned to SHAs (zizmor).
+A: JWT auth with hashed passwords; owner/superuser scoping; parameterized queries only; secrets never committed. Judge pipeline runs on the PR event (not privileged fork execution), pins judge scripts from the base branch, gives reviewers read-only access with only a model key, and keeps PR-comment and revert jobs separated with least privilege. CI actions are pinned and scanned.
 
-**Q: What delivery controls prevent bad merges and regressions?**
-A: Required checks: Judge review ACCEPT plus backend, Playwright 4-shard, Compose, zizmor, pre-commit. Gate exits 2/4 fail closed as REJECT. Migration tested upgrade/downgrade on Postgres. PR comment records both gate reports and exit codes. Board stays honest: REJECT card remains in Changes Requested; Done only after accepted+merged.
+**Q: How was the seeded bug controlled?**
+A: It exists only on the feature branch as a demo fixture — a raw query string built from user input. The judge caught it pre-merge: REJECT with a critical security finding and a PR comment; the card moved to Changes Requested. The fix parameterized the query and added regression tests; re-review returned ACCEPT; a human merged; the card went Done. Master never had the bug; if something similar ever landed, the post-merge audit opens a revert PR, never a force-push.
 
-**Q: How does failure handling work?**
-A: Gate exit 1 = blocking finding → REJECT, card Changes Requested, fix on same branch re-runs judge. Exit 2 (missing/malformed reviewer) or 4 (diff >160000 bytes incomplete) → fail closed REJECT. Post-merge push to master: exit 1 → revert PR branch `revert/judge-<sha>-<run>-<attempt>`, no force push; exit 2/4 → fail loudly, no auto-revert. Fork PRs → manual maintainer review. Missing `JUDGE_ENABLED` → CI judge jobs skipped; local pi gate documented.
-
-## Honest gaps & limitations
-
-**Q: What is not production-ready here?**
-A: Local Docker Compose sandbox only — no cloud deployment executed; full stack wasn't left running for the talk (only db + mailpit were up; app URL is documented from compose). Redis caching, queues/workers, read replicas, HA/DR, and hyperscaler/heterogeneous infra are design narrative only, not implemented in code. Judge CI requires `JUDGE_ENABLED=true` + `JUDGE_AGENT_CMD` + `MODEL_API_KEY`; in this sandbox it ran locally with same build-packet → judge → gate pipeline. Advisories (Medium/Low, e.g. nullable tags schema mismatch) are reported but non-blocking by policy. No GIN index yet; exact case-sensitive single-tag only; no tag management. Cards IA-12 (post-merge revert dry run) and IA-13 (local deploy + chrome smoke) are still Backlog.
-
-**Q: Are you hiding weaknesses in the demo?**
-A: The intentionally vulnerable commit `512097b` remains in feature-branch history as the demo fixture, but `master` contains the fix. The advisory Medium (nullable tags schema mismatch) was deliberately non-blocking; if policy tightened to `--fail-on medium`, it would need addressing. The judge scripts are from the base branch, limiting but not eliminating prompt-injection/supply-chain risk; human merge approval remains the backstop.
-
-## Alternative approaches / defense
-
-**Q: Why not just run a linter/scanner (Semgrep/CodeQL) instead of an LLM judge?**
-A: Static tools are complementary and still useful; the judge adds contextual diff review and edge-case reasoning (authz/IDOR, migration compatibility, contract, concurrency) plus a fail-closed gate. It does not replace deterministic tests/CI or human review.
-
-**Q: Why not use a single long-running agent session?**
-A: Parallel worktrees + one card per task give clean ownership, smaller diffs, and an auditable board. A single session serializes work and makes it harder to see which task changed what.
+**Q: Why an LLM judge instead of just a linter or scanner?**
+A: Complementary: deterministic tests/CI and static scanners remain in place. The judge adds contextual diff review and edge-case reasoning — authz/IDOR, migration compatibility, API contract, concurrency, performance — plus a fail-closed gate. It does not replace tests or human review.
 
 **Q: Why not let the judge auto-merge on ACCEPT?**
-A: Policy requires human approval for merge to master; judge is read-only and fail-closed. Keeping merge human preserves accountability for production changes; post-merge audit + revert PR covers mistakes that slip through.
+A: Keeping merge human preserves accountability for changes reaching master. The judge is read-only and fail-closed; the post-merge audit plus revert PR covers mistakes that slip through.
 
-**Q: Why not JSONB / relational tags at scale?**
-A: Revisit when multi-tag/boolean filters or tag analytics are needed: a join table or GIN index is the migration path; ADR documents this trigger. Current scope is exact single-tag filtering.
+## Scaling, portability, operations
+
+**Q: How would this scale?**
+A: Stateless API tier scales horizontally behind a load balancer across AZs (no sticky sessions); stateful tier is Postgres with primary + read replicas and connection pooling, Redis for caching/rate limiting/sessions, a queue + workers for email and exports, and object storage for files. Add the deferred tag index when filter volume warrants it. Deploy across ≥2 AZs, standby replication, and a DR region; agree RTO/RPO with the business, use PITR backups and restore drills.
+
+**Q: How portable is it across cloud and heterogeneous infrastructure?**
+A: The app is containerized with standard open-source components, so it maps cleanly: AWS (ALB/WAF, EKS/ECS, RDS/Aurora, ElastiCache, SQS/SNS, S3), Azure (Front Door/App Gateway, AKS/App Service, Azure Database for PostgreSQL, Azure Cache for Redis, Service Bus, Blob), GCP (Cloud Load Balancing/Cloud Armor, GKE/Cloud Run, Cloud SQL/AlloyDB, Memorystore, Pub/Sub, GCS). For heterogeneous estates — cloud K8s, on-prem K8s, VMs, private data centers, VMware/KVM — standardize on OCI images, Helm/Kustomize, Terraform and GitOps. Identity via OIDC/SSO and workload identity; secrets in Vault/KMS/Key Vault/Secret Manager.
+
+**Q: How do you operate it on day-2?**
+A: OpenTelemetry traces/metrics/logs into Prometheus/Grafana and log search, RED/USE dashboards, SLOs and error budgets, symptom-based alerts, audit logs and synthetic checks. Policy via OPA/Kyverno, signed images + SBOM, least-privilege IAM, dependency scanning. Cost via right-sizing, autoscaling, spot for workers, storage lifecycle and budget alerts. Day-2: runbooks, on-call, backup/restore and DR game-days, patching, expand/contract migration playbook, postmortems.
+
+**Q: How does failure handling work?**
+A: Judge gate: blocking finding → REJECT and card moves to Changes Requested; fix re-runs the judge on the same branch. Missing/malformed review or an over-budget diff fails closed as REJECT rather than passing silently. Post-merge, a blocking finding opens a revert PR; fail-closed errors surface loudly without auto-revert. Fork PRs are reviewed manually. Workflow stays off until enabled.
+
+**Q: What is the judge/CI roadmap?**
+A: Org-wide reusable workflow, findings surfaced in code scanning, risk-tiered gates (critical services stricter than docs), automated board/audit trail, and an eval set built from real REJECT/ACCEPT cases. Humans stay in the loop for merges.
+
+## Limitations & honest gaps
+
+**Q: What is not production-ready here?**
+A: Local Docker Compose sandbox only — no cloud deployment executed. Redis, queues/workers, read replicas, HA/DR and hyperscaler/heterogeneous infra are design narrative, not implemented in code. The CI judge needs a model key and is enabled by policy; in this exercise it ran locally with the same pipeline. Exact single-tag, case-sensitive filtering only; no tag management. Some follow-up cards remain in Backlog.
+
+**Q: Are you hiding weaknesses?**
+A: No. The vulnerable commit stays in feature-branch history as the demo fixture, but master contains the fix. Minor advisories (Medium/Low) are reported but non-blocking by policy and tracked in the PR/repo as normal follow-up items — tightening the policy would make them blocking. Base-branch script pinning limits but does not eliminate prompt-injection/supply-chain risk; human merge approval remains the backstop.
+
+**Q: If asked for code-level detail?**
+A: Keep it brief and factual: the details are tracked in the PR and repo as ordinary follow-up items; only expand if specifically asked. The talk intentionally stays at workflow and architecture level.
