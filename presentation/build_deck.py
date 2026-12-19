@@ -75,7 +75,7 @@ def note(slide, txt):
 def footer(slide, idx, dark=False):
     c = rgb("6F8A93") if dark else MUTED
     text(slide, 0.7, 7.12, 8.0, 0.25, [{"text": "Muzammil Iftikhar  ·  Systems Limited  ·  21 December 2026", "size": 9, "color": c}])
-    text(slide, 11.8, 7.12, 0.85, 0.25, [{"text": f"{idx:02d} / 08", "size": 9, "color": c, "align": PP_ALIGN.RIGHT}], align=PP_ALIGN.RIGHT)
+    text(slide, 11.8, 7.12, 0.85, 0.25, [{"text": f"{idx:02d} / 09", "size": 9, "color": c, "align": PP_ALIGN.RIGHT}], align=PP_ALIGN.RIGHT)
 
 def header(slide, kicker, title, subtitle=None):
     text(slide, 0.7, 0.42, 10.0, 0.28, [{"text": kicker, "size": 11, "bold": True, "color": TEAL_DARK}])
@@ -90,8 +90,8 @@ ring.fill.background(); ring.line.color.rgb = DARK3; ring.line.width = Pt(1.25)
 box(s, 8.45, 1.30, 4.2, 4.95, DARK2, radius=0.075)
 text(s, 8.78, 1.64, 3.6, 0.25, [{"text": "WHAT THIS DEMO SHOWS", "size": 10.5, "bold": True, "color": MINT}])
 pillars = [
-    ("01", "Architecture", "Simple, portable core."),
-    ("02", "Agentic delivery", "Context · skills · worktrees."),
+    ("01", "The app", "React · FastAPI · PostgreSQL."),
+    ("02", "Agentic process", "Spec · subagents · worktrees."),
     ("03", "Judge gate", "REJECT → fix → ACCEPT."),
 ]
 py = 2.18
@@ -102,30 +102,29 @@ for num, h1, body in pillars:
     py += 1.42
 text(s, 0.8, 1.22, 7.2, 0.3, [{"text": "SOLUTIONS ARCHITECT INTERVIEW", "size": 12, "bold": True, "color": MINT}])
 text(s, 0.8, 1.66, 7.1, 1.9, [{"text": "Agentic\nApplication Delivery", "size": 48, "bold": True, "font": "Cambria", "color": WHITE, "line_spacing": 0.95}])
-text(s, 0.8, 3.72, 6.7, 1.05, [{"text": "A simple app, a real agentic workflow, and a judge gate that earns trust.", "size": 20, "color": rgb("C7D6DA"), "line_spacing": 1.1}])
+text(s, 0.8, 3.72, 6.7, 1.05, [{"text": "A working app, an agentic engineering process, and a judge gate that earns trust.", "size": 20, "color": rgb("C7D6DA"), "line_spacing": 1.1}])
 circle(s, 0.82, 5.42, 0.16, AMBER)
 text(s, 1.12, 5.32, 6.0, 0.35, [{"text": "Muzammil Iftikhar", "size": 18, "bold": True, "color": WHITE}])
 text(s, 1.12, 5.72, 6.0, 0.3, [{"text": "Systems Limited  ·  Monday, 21 December 2026", "size": 13, "color": DARK_MUTED}])
-note(s, "0:00-0:30  Open: 'For the prepared exercise I used a small open-source starter to demonstrate an end-to-end agentic engineering workflow and the architecture around it.' Three parts today: a simple portable architecture, an agentic delivery workflow, and a judge gate that earns trust before merge.")
+note(s, "0:00-0:30  Open: 'For the prepared exercise I used an open-source starter to demonstrate an end-to-end agentic engineering workflow and the architecture around it.' Today: the app and its stack, the agentic process we will demo, the architecture, demo evidence, the judge gate, and how it scales.")
 
-# ---------------- Slide 2 — What the app is ----------------
+# ---------------- Slide 2 — The app ----------------
 s = prs.slides.add_slide(BLANK); bg(s, LIGHT)
-text(s, 0.7, 0.42, 10.0, 0.28, [{"text": "THE VEHICLE", "size": 11, "bold": True, "color": TEAL_DARK}])
-text(s, 0.7, 0.72, 11.9, 0.6, [{"text": "A deliberately simple app", "size": 34, "bold": True, "font": "Cambria", "color": INK}])
-text(s, 0.7, 1.35, 11.5, 0.35, [{"text": "A multi-user item tracker, simple on purpose, used to show the delivery workflow.", "size": 15, "color": MUTED}])
+header(s, "APPLICATION OVERVIEW", "The app", "Multi-user item tracker: log in, create and edit items with tags, and filter by tag.")
 rows = [
-    ("1", "What it does", "Login · create items · tag and filter.", TEAL),
-    ("2", "The stack", "React → FastAPI → PostgreSQL, in Docker.", TEAL),
-    ("3", "Why this app", "Simple on purpose: a real codebase to run the workflow against.", AMBER),
+    ("1", "React frontend", "Login, items list, add/edit form and tag filter.", TEAL),
+    ("2", "FastAPI backend (Python)", "REST API, JWT auth, SQLModel/SQLAlchemy and Alembic migrations.", TEAL),
+    ("3", "PostgreSQL database", "Stores users and items, including the tags used for filtering.", TEAL),
+    ("4", "Docker Compose", "Runs the app, database, Traefik proxy, Mailpit and Adminer locally.", AMBER),
 ]
-ry = 2.08
+ry = 1.88
 for num, h1, body, col in rows:
-    circle(s, 0.74, ry + 0.04, 0.48, PALE_TEAL if col == TEAL else AMBER_BG, text=num, text_color=TEAL_DARK if col == TEAL else AMBER_TXT, size=14)
-    text(s, 1.42, ry, 5.9, 0.32, [{"text": h1, "size": 16.5, "bold": True, "color": INK}])
-    text(s, 1.42, ry + 0.35, 5.9, 0.4, [{"text": body, "size": 14, "color": MUTED}])
-    ry += 1.08
-box(s, 0.7, 5.55, 6.95, 0.78, PALE_TEAL, radius=0.12)
-text(s, 0.96, 5.74, 6.45, 0.4, [{"text": "Same workflow maps to enterprise workloads.", "size": 14.5, "bold": True, "color": TEAL_DARK}])
+    circle(s, 0.74, ry + 0.03, 0.42, PALE_TEAL if col == TEAL else AMBER_BG, text=num, text_color=TEAL_DARK if col == TEAL else AMBER_TXT, size=13)
+    text(s, 1.34, ry - 0.01, 6.1, 0.3, [{"text": h1, "size": 15.5, "bold": True, "color": INK}])
+    text(s, 1.34, ry + 0.31, 6.1, 0.42, [{"text": body, "size": 13.2, "color": MUTED, "line_spacing": 1.05}])
+    ry += 0.94
+box(s, 0.7, 5.60, 6.95, 0.78, PALE_TEAL, radius=0.12)
+text(s, 0.96, 5.79, 6.45, 0.4, [{"text": "One Docker Compose stack: app at localhost:8000, API docs at /docs.", "size": 13.5, "bold": True, "color": TEAL_DARK}])
 # stylised product view
 box(s, 8.02, 1.36, 4.6, 5.55, WHITE, line=BORDER, radius=0.05)
 box(s, 8.22, 1.58, 4.2, 0.46, SOFT, radius=0.25)
@@ -152,28 +151,29 @@ mock_item(4.36, "Prepare for Systems Limited", "Review deck and architecture", [
 mock_item(5.26, "Publish API docs", "Confirm OpenAPI reference", ["docs"])
 text(s, 8.15, 6.30, 4.35, 0.3, [{"text": "Product view: items, tags and tag filter", "size": 11, "color": MUTED, "align": PP_ALIGN.CENTER}], align=PP_ALIGN.CENTER)
 footer(s, 2)
-note(s, "0:30-1:10  Say: 'It's a multi-user item tracker: login, create items with tags, and filter by tag. React SPA, FastAPI API, PostgreSQL, running locally in Docker.' Then the purpose: 'The app is intentionally simple. I used it to demonstrate the agentic delivery lifecycle and the architecture reasoning around it. The same approach maps to enterprise workloads.' Keep this to 30-40 seconds and move on.")
+note(s, "0:30-1:20  Cover the app itself: it is a multi-user item tracker. Users log in, create and edit items with titles, descriptions and tags, delete items, and filter by tag. The frontend is React; the backend is FastAPI in Python; the database is PostgreSQL; everything runs locally in Docker Compose with Traefik, Mailpit and Adminer. I started from the official FastAPI full-stack template, so auth, migrations, the generated API client and tests were already in place; the work is about the delivery workflow. Keep this to about 40 seconds.")
 
-# ---------------- Slide 3 — Strategy ----------------
+# ---------------- Slide 3 — Agentic engineering process ----------------
 s = prs.slides.add_slide(BLANK); bg(s, LIGHT)
-header(s, "OPERATING MODEL", "How the work was structured", "The agent is part of the workflow, with clear control points.")
+header(s, "WHAT WE WILL DEMO", "The agentic engineering process", "From spec to a human-approved merge, with each step visible.")
 cards = [
-    ("1", "Context", "AGENTS.md, spec/ADR, skills and board cards set the rules."),
-    ("2", "Plan", "Work becomes visible cards with clear acceptance criteria."),
-    ("3", "Parallel build", "Three tasks, three worktrees, scout → researcher → worker."),
-    ("4", "Judge & merge", "CI and a read-only judge review; a human approves merge."),
+    ("1", "Context & spec", "AGENTS.md, an ADR and feature spec, skills and board cards set the rules."),
+    ("2", "Plan on the board", "Work is split into cards with clear acceptance criteria."),
+    ("3", "Parallel subagents", "Three tasks run in separate git worktrees: backend, frontend and ops."),
+    ("4", "Review & merge", "CI and a read-only judge review; a human approves the merge."),
 ]
 cw, gap = 2.85, 0.24
 for i, (num, h1, body) in enumerate(cards):
     x = 0.7 + i * (cw + gap)
-    box(s, x, 1.92, cw, 2.92, WHITE, line=BORDER, radius=0.06)
-    circle(s, x + 0.26, 2.18, 0.52, PALE_TEAL, text=num, text_color=TEAL_DARK, size=14)
-    text(s, x + 0.26, 2.94, cw - 0.5, 0.38, [{"text": h1, "size": 18, "bold": True, "color": INK}])
-    text(s, x + 0.26, 3.42, cw - 0.5, 1.2, [{"text": body, "size": 14, "color": MUTED, "line_spacing": 1.1}])
-box(s, 0.7, 5.35, 11.93, 0.82, PALE_TEAL, radius=0.1)
-text(s, 0.98, 5.56, 11.4, 0.4, [{"text": "Automate inside the sandbox  ·  keep humans at merge and beyond", "size": 15.5, "bold": True, "color": TEAL_DARK}])
+    box(s, x, 1.86, cw, 2.92, WHITE, line=BORDER, radius=0.06)
+    circle(s, x + 0.26, 2.12, 0.52, PALE_TEAL, text=num, text_color=TEAL_DARK, size=14)
+    text(s, x + 0.26, 2.88, cw - 0.5, 0.34, [{"text": h1, "size": 17, "bold": True, "color": INK}])
+    text(s, x + 0.26, 3.30, cw - 0.5, 1.3, [{"text": body, "size": 14, "color": MUTED, "line_spacing": 1.1}])
+box(s, 0.7, 5.18, 11.93, 1.04, PALE_TEAL, radius=0.1)
+text(s, 0.98, 5.36, 11.4, 0.32, [{"text": "Demoed live: Backlog.md kanban · subagents (scout, researcher, worker) · MCP tool calls", "size": 14, "bold": True, "color": TEAL_DARK}])
+text(s, 0.98, 5.73, 11.4, 0.28, [{"text": "Automation runs inside the sandbox; humans approve merges and production changes.", "size": 12.5, "color": TEAL_DARK}])
 footer(s, 3)
-note(s, "1:10-2:20  Walk through the operating model: context is set up on purpose (AGENTS.md, spec/ADR, installed skills, board cards). Work is planned as visible cards. Three tasks ran in parallel, each in its own worktree, with scout → researcher → worker subagents. Validation goes through CI and a read-only judge, and a human approves the merge. This covers the whole lifecycle: plan → design → build → test → deploy → maintain.")
+note(s, "1:20-2:20  This is the process the demo shows. Start with context: repo instructions, the ADR and feature spec, installed skills and cards on the board. Split the work into cards with acceptance criteria. Run three subagent tasks in parallel in separate worktrees (backend, frontend, ops/CI), with the orchestrator integrating and validating. Finish with CI, a read-only judge and a human approving the merge. Tools shown in the demo: pi, Backlog.md kanban, scout/researcher/worker subagents, git worktrees, and MCP tools.")
 
 # ---------------- Slide 4 — Architecture image ----------------
 s = prs.slides.add_slide(BLANK); bg(s, LIGHT)
@@ -182,7 +182,7 @@ note(s, "2:20-3:10  Point top to bottom: (1) the agent workbench with the orches
 
 # ---------------- Slide 5 — Live evidence ----------------
 s = prs.slides.add_slide(BLANK); bg(s, LIGHT)
-header(s, "LIVE EVIDENCE", "Working, and on display", "One simple app, delivered through a visible agentic workflow.")
+header(s, "DEMO EVIDENCE", "Results from the demo run", "Board stages, test and CI results, and the judge outcome.")
 stats = [
     ("73", "tests passing", "backend suite"),
     ("93%", "coverage", "above the 90% gate"),
@@ -211,7 +211,7 @@ for i, st in enumerate(stages):
 text(s, 0.95, 5.62, 11.3, 0.3, [{"text": "3 parallel worktree tasks  ·  MCP in use: GitHub · Context7 · chrome-devtools", "size": 14, "color": INK}])
 text(s, 0.95, 6.06, 11.3, 0.3, [{"text": "Live locally: app localhost:8000  ·  kanban localhost:6420", "size": 14, "color": INK}])
 footer(s, 5)
-note(s, "3:10-4:40  This is the evidence: 73 backend tests at 93% coverage, Playwright across four shards, Docker Compose build, workflow security lint and pre-commit all green on the final PR. PR #1 carries the visible REJECT then ACCEPT judge comments. The board has six stages; 13 cards done, 2 in flight. Three parallel tasks ran in separate worktrees (backend, frontend, ops/CI) with scout → researcher → worker subagents; MCP in use: GitHub for PRs/comments, Context7 for docs grounding, chrome-devtools for live browser verification. Local sandbox at localhost:8000; kanban at localhost:6420. No cloud account used.")
+note(s, "3:10-4:20  This is the evidence: 73 backend tests at 93% coverage, Playwright across four shards, Docker Compose build, workflow security lint and pre-commit all green on the final PR. PR #1 carries the visible REJECT then ACCEPT judge comments. The board has six stages; 13 cards done, 2 in flight. Three parallel tasks ran in separate worktrees (backend, frontend, ops/CI) with scout → researcher → worker subagents; MCP in use: GitHub for PRs/comments, Context7 for docs grounding, chrome-devtools for live browser verification. Local sandbox at localhost:8000; kanban at localhost:6420. No cloud account used.")
 
 # ---------------- Slide 6 — Judge gate (dark) ----------------
 s = prs.slides.add_slide(BLANK); bg(s, DARK)
@@ -241,34 +241,78 @@ text(s, 7.95, 4.16, 2.2, 0.5, [{"text": "ACCEPT", "size": 25, "bold": True, "fon
 text(s, 7.95, 4.69, 4.15, 0.55, [{"text": "Clean re-review at final head; advisories do not block.", "size": 12.5, "color": rgb("BFE2D8"), "line_spacing": 1.05}])
 text(s, 7.72, 5.62, 4.60, 0.7, [{"text": "Verdict posted to the PR and the board. A rejected card stays in Changes Requested until fixed.", "size": 12, "color": DARK_MUTED, "line_spacing": 1.08}])
 footer(s, 6, dark=True)
-note(s, "4:40-6:20  This is the part I added on top of the demo. A read-only judge runs on every PR: Cloudflare's security-audit diff review plus edge-case review. Only Critical/High findings block; Medium and Low become advisory follow-ups. On PR #1 a critical issue was deliberately seeded on a feature branch (never on master). The judge rejected it, the card moved to Changes Requested, we fixed it and re-reviewed, and the final verdict was ACCEPT before human merge. After merge, a REJECT opens an auto-revert PR and blocks deployment. That fail-closed behaviour matters.")
+note(s, "4:20-6:00  This is the part I added on top of the demo. A read-only judge runs on every PR: Cloudflare's security-audit diff review plus edge-case review. Only Critical/High findings block; Medium and Low become advisory follow-ups. On PR #1 a critical issue was deliberately seeded on a feature branch (never on master). The judge rejected it, the card moved to Changes Requested, we fixed it and re-reviewed, and the final verdict was ACCEPT before human merge. After merge, a REJECT opens an auto-revert PR and blocks deployment. That fail-closed behaviour matters.")
 
-# ---------------- Slide 7 — Scale + portability ----------------
+# ---------------- Slide 7 — Scaling and resilience ----------------
 s = prs.slides.add_slide(BLANK); bg(s, LIGHT)
-header(s, "SCALE + PORTABILITY", "Scaling out and staying portable", "For discussion: the demo runs locally, and this is how it would evolve.")
+header(s, "SCALING", "How it scales", "For discussion after the demo; the local Docker stack is the starting point.")
 cols = [
-    ("1", "Scale out", ["Stateless API replicas behind a load balancer", "Redis cache + async queue and workers", "Postgres read replicas and connection pooling"]),
-    ("2", "Resilience", ["Multi-AZ deployment, regional DR", "Explicit RTO / RPO", "Tested backups and restore"]),
-    ("3", "Portable & heterogeneous", ["Azure · AWS · GCP, same core", "Private cloud, VMs, Kubernetes", "Identity and secrets stay external"]),
+    ("1", "Scale out", [
+        "Stateless FastAPI replicas behind a load balancer",
+        "Redis cache for hot reads; queue and workers for slow jobs",
+        "PostgreSQL read replicas and connection pooling",
+        "Health checks, rolling and canary releases",
+    ]),
+    ("2", "Resilience", [
+        "Deploy across at least two availability zones",
+        "Regional DR with explicit RTO and RPO",
+        "Tested backups and restore drills",
+        "Backward-compatible migrations during rollout",
+    ]),
+]
+cw, cgap = 5.80, 0.33
+for i, (num, h1, items) in enumerate(cols):
+    x = 0.70 + i * (cw + cgap)
+    box(s, x, 1.82, cw, 3.50, WHITE, line=BORDER, radius=0.06)
+    circle(s, x + 0.28, 2.08, 0.50, PALE_TEAL, text=num, text_color=TEAL_DARK, size=14)
+    text(s, x + 0.95, 2.10, cw - 1.2, 0.4, [{"text": h1, "size": 19, "bold": True, "color": INK}])
+    yy = 2.88
+    for it in items:
+        circle(s, x + 0.34, yy + 0.07, 0.11, TEAL)
+        text(s, x + 0.60, yy, cw - 0.92, 0.42, [{"text": it, "size": 14, "color": MUTED, "line_spacing": 1.05}])
+        yy += 0.60
+box(s, 0.7, 5.65, 11.93, 0.72, PALE_TEAL, radius=0.1)
+text(s, 0.96, 5.85, 11.4, 0.35, [{"text": "Design plan for discussion: these pieces are not built in the local Docker demo.", "size": 14, "bold": True, "color": TEAL_DARK}])
+footer(s, 7)
+note(s, "6:00-7:20  For discussion only; the demo stays on local Docker. Scale out: stateless FastAPI replicas behind a load balancer; Redis for cache and a queue plus workers for slow work; PostgreSQL read replicas and connection pooling; health checks and rolling or canary releases. Resilience: at least two availability zones, regional DR with explicit RTO and RPO, tested backups and restore drills, and backward-compatible migrations during rollout. Mention that these pieces are planned, not built in the local demo.")
+
+# ---------------- Slide 8 — Portability ----------------
+s = prs.slides.add_slide(BLANK); bg(s, LIGHT)
+header(s, "PORTABILITY", "Portable across cloud and mixed environments", "Same containers and PostgreSQL; adapt the surrounding managed services.")
+cols = [
+    ("1", "Public cloud", [
+        "Azure: Container Apps or AKS, plus Flexible Server",
+        "AWS: ECS or EKS, plus RDS",
+        "GCP: Cloud Run or GKE, plus Cloud SQL",
+    ]),
+    ("2", "Heterogeneous estate", [
+        "Private cloud, VMs and hypervisors",
+        "Kubernetes on-prem or in cloud",
+        "OCI images, Helm and GitOps for consistent delivery",
+    ]),
+    ("3", "Identity and operations", [
+        "OIDC / SSO and workload identity",
+        "Secrets in Key Vault, KMS or Vault",
+        "Observability, policy-as-code and cost controls",
+    ]),
 ]
 cw, cgap = 3.85, 0.19
 for i, (num, h1, items) in enumerate(cols):
     x = 0.70 + i * (cw + cgap)
-    box(s, x, 1.82, cw, 3.25, WHITE, line=BORDER, radius=0.06)
+    box(s, x, 1.82, cw, 3.66, WHITE, line=BORDER, radius=0.06)
     circle(s, x + 0.25, 2.06, 0.48, PALE_TEAL, text=num, text_color=TEAL_DARK, size=13.5)
-    text(s, x + 0.88, 2.08, cw - 1.05, 0.4, [{"text": h1, "size": 17, "bold": True, "color": INK}])
-    yy = 2.82
+    text(s, x + 0.88, 2.08, cw - 1.05, 0.4, [{"text": h1, "size": 16, "bold": True, "color": INK}])
+    yy = 2.78
     for it in items:
         circle(s, x + 0.30, yy + 0.07, 0.11, TEAL)
-        text(s, x + 0.56, yy, cw - 0.82, 0.62, [{"text": it, "size": 13.5, "color": MUTED, "line_spacing": 1.07}])
-        yy += 0.66
-box(s, 0.7, 5.44, 11.93, 0.80, PALE_TEAL, radius=0.1)
-text(s, 0.96, 5.64, 11.4, 0.4, [{"text": "Run it well: observability  ·  policy-as-code  ·  cost guardrails  ·  day-2 operations", "size": 14.5, "bold": True, "color": TEAL_DARK}])
-text(s, 0.7, 6.47, 11.9, 0.3, [{"text": "Keep the stateless tier ephemeral; push state to resilient managed services.", "size": 13, "color": MUTED, "italic": True}])
-footer(s, 7)
-note(s, "6:20-8:45  This is for discussion only; the demo stays on local Docker. Scale: stateless API replicas behind a load balancer; Redis cache for hot reads; async queue and workers for slow work; Postgres read replicas/connection pooling. Resilience: multi-AZ, regional DR, explicit RTO/RPO, tested backups and restore, health checks and rolling/canary releases. Portability: containers + PostgreSQL anchor the core across Azure Container Apps/AKS, AWS ECS/EKS and GCP Cloud Run/GKE; in a heterogeneous estate add private cloud, VMs/hypervisors and Kubernetes with consistent packaging, identity, secrets and policy. Day-2: observability (logs/metrics/traces, SLOs), policy-as-code, least privilege, cost guardrails, patch/capacity/DR drills. Trade-off: managed speed vs portability; decide per workload.")
+        text(s, x + 0.56, yy, cw - 0.82, 0.68, [{"text": it, "size": 13.2, "color": MUTED, "line_spacing": 1.05}])
+        yy += 0.84
+box(s, 0.7, 5.66, 11.93, 0.72, PALE_TEAL, radius=0.1)
+text(s, 0.96, 5.86, 11.4, 0.35, [{"text": "Trade-off: managed services reduce operations; a portable core reduces lock-in.", "size": 14, "bold": True, "color": TEAL_DARK}])
+footer(s, 8)
+note(s, "7:20-8:40  Portability: containers and PostgreSQL anchor the core. On Azure that maps to Container Apps or AKS with Flexible Server; on AWS to ECS or EKS with RDS; on GCP to Cloud Run or GKE with Cloud SQL. In a mixed estate add private cloud, VMs and hypervisors, and Kubernetes on-prem or in cloud, with consistent OCI images, Helm and GitOps. Identity and secrets stay external: OIDC/SSO, workload identity, Key Vault, KMS or Vault. Day-2 needs observability, policy-as-code and cost controls. Trade-off: managed services reduce operations; a portable core reduces lock-in, so decide per workload.")
 
-# ---------------- Slide 8 — Takeaways (dark) ----------------
+# ---------------- Slide 9 — Takeaways (dark) ----------------
 s = prs.slides.add_slide(BLANK); bg(s, DARK)
 text(s, 0.7, 0.42, 10.0, 0.28, [{"text": "TAKEAWAYS", "size": 11, "bold": True, "color": MINT}])
 text(s, 0.7, 0.72, 7.0, 0.6, [{"text": "What I'd bring to the role", "size": 34, "bold": True, "font": "Cambria", "color": WHITE}])
@@ -285,11 +329,11 @@ for num, h1, body in take:
     ty += 1.48
 box(s, 7.65, 1.55, 5.0, 4.90, DARK2, radius=0.06)
 text(s, 7.95, 1.68, 1.0, 0.6, [{"text": "“", "size": 48, "font": "Cambria", "bold": True, "color": MINT}])
-text(s, 8.00, 2.45, 4.35, 1.9, [{"text": "A simple app.\nA real agentic workflow.\nA judge gate that earns trust.", "size": 25, "font": "Cambria", "bold": True, "color": WHITE, "line_spacing": 1.08}])
+text(s, 8.00, 2.45, 4.35, 1.9, [{"text": "A working app.\nA real agentic workflow.\nA judge gate that earns trust.", "size": 25, "font": "Cambria", "bold": True, "color": WHITE, "line_spacing": 1.08}])
 text(s, 8.00, 4.75, 4.3, 0.8, [{"text": "Architecture stays portable; agents stay bounded; humans keep the keys.", "size": 14, "color": DARK_MUTED, "line_spacing": 1.08}])
 text(s, 8.00, 5.80, 4.2, 0.3, [{"text": "Muzammil Iftikhar  ·  Systems Limited", "size": 11, "color": MINT}])
-footer(s, 8, dark=True)
-note(s, "8:45-9:45  Close with three takeaways: context beats prompts; visibility earns autonomy; automate the safe parts. Then the line: architecture stays portable, agents stay bounded, humans keep the keys. If asked about limits, say honestly: local Docker only; Redis, queue, HA and OpenTelemetry are narrative only, not built; minor code-level advisories are tracked as follow-ups; the CI judge is gated behind repository variables/secrets in this demo; dev secrets are local-only. Repo/PR: github.com/muzammil-iftikhar/interview-assessment (PR #1). Live: localhost:8000, kanban localhost:6420.")
+footer(s, 9, dark=True)
+note(s, "8:40-9:40  Close with three takeaways: context beats prompts; visibility earns autonomy; automate the safe parts. Then the line: architecture stays portable, agents stay bounded, humans keep the keys. If asked about limits, say honestly: local Docker only; Redis, queue, HA and OpenTelemetry are narrative only, not built; minor code-level advisories are tracked as follow-ups; the CI judge is gated behind repository variables/secrets in this demo; dev secrets are local-only. Repo/PR: github.com/muzammil-iftikhar/interview-assessment (PR #1). Live: localhost:8000, kanban localhost:6420.")
 
 prs.save(OUT)
 print("saved", OUT, "slides:", len(prs.slides))

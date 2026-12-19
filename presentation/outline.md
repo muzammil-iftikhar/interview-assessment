@@ -5,7 +5,7 @@ Run of show: 0–2 min problem framing/strategy · 2–7 min working flow descri
 ## What the app is / 30-second answer
 
 **The pitch (say this first):**
-> "This is a deliberately simple multi-user item/task tracker: you log in, create, edit, and delete items with a title, description and tags, and filter by tag. The UI is React, the API is FastAPI, the database is PostgreSQL, all in Docker. The app is simple on purpose: it gives us a real codebase to demonstrate the agentic delivery lifecycle and architecture reasoning in a 2-day exercise. The same approach maps directly to enterprise workloads."
+> "This is a multi-user item/task tracker: you log in, create, edit, and delete items with a title, description and tags, and filter by tag. The UI is React, the API is FastAPI, the database is PostgreSQL, all in Docker. I used it as the codebase to demonstrate the agentic delivery lifecycle and architecture reasoning in a 2-day exercise. The same approach maps directly to enterprise workloads."
 
 - What it does: login; create/edit/delete items with title, description, tags; filter by tag.
 - Stack: React SPA + FastAPI API + PostgreSQL, running in Docker Compose.

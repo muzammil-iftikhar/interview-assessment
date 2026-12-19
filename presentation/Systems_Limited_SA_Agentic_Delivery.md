@@ -5,109 +5,89 @@ author: "Muzammil Iftikhar"
 date: "Monday, 21 December 2026"
 ---
 
-# What the app is — and why
+# The app
 
-- A deliberately simple **multi-user item/task tracker**: login, create/edit/delete items (title, description, **tags**), filter by tag.
-- **React SPA → FastAPI API → PostgreSQL**, running locally as a single Docker Compose stack.
-- **Purpose:** give the end-to-end **agentic delivery lifecycle and architecture reasoning** a real codebase to work on in a two-day exercise; product complexity is not the point.
-- The same workflow and architecture patterns map directly to enterprise workloads.
-
-::: notes
-(20 sec) "For the prepared exercise I forked a small open-source full-stack starter: a multi-user task/item tracker with login, CRUD items, tags and tag filtering, built with React, FastAPI and PostgreSQL and running in Docker. The app is intentionally simple. Its purpose is to give a real codebase for an end-to-end agentic engineering and architecture workflow, and the same delivery approach maps to enterprise-scale workloads."
-:::
-
-# Strategy — how the work was structured
-
-- Forked the public repo into my own repository (single remote; no upstream), then **spec + ADR first**.
-- Ran a coding agent with **subagents** (`scout`, `researcher`, `worker`) across **three parallel git worktrees**.
-- Provided context through **AGENTS.md, the feature spec/ADR, skills and board cards**, not one-off prompts.
-- Kept work visible on a **Backlog.md live kanban**: Backlog → In Progress → Review → Judge Running → Changes Requested → Done.
-- **Automation inside the sandbox; human approval at merge and outside the sandbox.**
+- A **multi-user item tracker**: log in, create/edit/delete items with a title, description and **tags**, and filter by tag.
+- **React frontend** → **FastAPI backend (Python)** → **PostgreSQL database**, running locally in **Docker Compose**.
+- **Purpose:** give the end-to-end **agentic delivery lifecycle and architecture reasoning** a real codebase to work on in a two-day exercise.
+- The same workflow and architecture patterns map to enterprise workloads.
 
 ::: notes
-(30 sec) Emphasise: the agent is part of the workflow. Context is deliberate: repo instructions, spec/ADR, installed skills (agent-skills + security-audit), and tasks on a shared board. Three parallel worktrees (backend, frontend, ops/CI) ran concurrently; the orchestrator integrated and validated. Human approval is mandatory for merge/deployment; routine edits/tests in sandbox were automated. This maps to the assessment's plan → design → build → test → deploy → maintain lifecycle.
+(40 sec) Cover the app itself: it is a multi-user item tracker. Users log in, create and edit items with titles, descriptions and tags, delete items, and filter by tag. The frontend is React; the backend is FastAPI in Python; the database is PostgreSQL; everything runs locally in Docker Compose with Traefik, Mailpit and Adminer. I started from the official FastAPI full-stack template, so auth, migrations, the generated API client and tests were already in place; the work is about the delivery workflow.
 :::
 
-# Architecture — local Docker sandbox
+# The agentic engineering process
+
+- **Context and spec:** repo instructions, ADR and feature spec, installed skills and board cards set the rules.
+- **Plan on the board:** work is split into visible cards with clear acceptance criteria.
+- **Parallel subagents:** three tasks run in separate git worktrees: backend, frontend and ops.
+- **Review and merge:** CI and a read-only judge review the change; a human approves the merge.
+- **Demoed live:** Backlog.md kanban, scout/researcher/worker subagents, worktrees and MCP tool calls.
+
+::: notes
+(60 sec) This is the process the demo shows. Start with context: repo instructions, the ADR and feature spec, installed skills and cards on the board. Split the work into cards with acceptance criteria. Run three subagent tasks in parallel in separate worktrees (backend, frontend, ops/CI), with the orchestrator integrating and validating. Finish with CI, a read-only judge and a human approving the merge. Tools shown in the demo: pi, Backlog.md kanban, scout/researcher/worker subagents, git worktrees, and MCP tools.
+:::
+
+# Architecture
 
 ![Local Docker sandbox and agentic engineering plane](img/architecture.png)
 
 ::: notes
-(30 sec) Walk top-to-bottom: (1) agent workbench with skills/MCP/board and parallel worktrees; (2) quality gate: PR → CI → read-only judge using Cloudflare security-audit skill → ACCEPT/REJECT → human merge, with post-merge revert path; (3) runtime: browser → Traefik → FastAPI container serving API + built React SPA → PostgreSQL 18. One deployable backend image; Alembic migrations on prestart. Simple, and deliberately local Docker so the demo has no cloud dependency.
+(50 sec) Walk top to bottom: (1) the agent workbench with the orchestrator, subagents and worktrees, live kanban and MCP servers; (2) the quality gate: PR, CI, read-only judge using the Cloudflare security-audit skill, ACCEPT/REJECT, human merge and the post-merge revert path; (3) runtime: browser → Traefik → FastAPI container serving the API and built React SPA → PostgreSQL 18. It runs in local Docker on purpose: no cloud dependency, fully reproducible.
 :::
 
-# Agentic workflow in motion
+# Demo evidence
 
-- **Context → plan → build → validate → judge → deploy → maintain.**
-- Three parallel tasks: **backend** (tags/migration/filter), **frontend** (form/column/filter), **ops/CI** (Playwright Docker fix + judge workflow).
+- **Validation:** 73 backend tests and 93% coverage; Playwright e2e across 4 shards; CI (backend, Compose build, security lint, pre-commit) green.
+- **Board:** Backlog → In Progress → Review → Judge Running → Changes Requested → Done.
+- **Three parallel worktree tasks:** backend (tags/migration/filter), frontend (form/column/filter), ops/CI (Playwright Docker fix and judge workflow).
 - **MCP in use:** GitHub (PR/comments), Context7 (docs grounding), chrome-devtools (live browser smoke).
-- **Validation:** 73 backend tests / 93% coverage; Playwright e2e across 4 shards; CI (backend, Compose build, security lint, pre-commit) green.
-- **Live board:** every task/stage visible and updated by the agents from the main checkout; the orchestrator owns integration and merges.
+- **Local sandbox:** app at localhost:8000, kanban at localhost:6420.
 
 ::: notes
-(60 sec) Show the board and describe three concurrent worktree tasks: backend, frontend, ops. Mention MCP concretely: Context7 for current library docs, GitHub MCP for PR/comments, chrome-devtools MCP for a live browser login/items/filter smoke test on localhost. Validation is automated and visible in CI. Point out the unified board shows stages and assignees; rejection moves a card to Changes Requested, only ACCEPT moves it to Done.
+(70 sec) Show the evidence: 73 backend tests at 93% coverage, Playwright across four shards, Docker Compose build, workflow security lint and pre-commit all green on the final PR. PR #1 carries the visible REJECT then ACCEPT judge comments. The board has six stages; 13 cards done, 2 in flight. Three parallel tasks ran in separate worktrees (backend, frontend, ops/CI) with scout → researcher → worker subagents. MCP in use: GitHub for PRs/comments, Context7 for docs grounding, chrome-devtools for live browser verification. No cloud account was used.
 :::
 
-# Judge gate — review at agent speed
+# Judge gate
 
-- Read-only judge on every PR: **Cloudflare security-audit** diff review + edge-case/correctness review.
-- **Only Critical/High issues block merge** (`--fail-on high`); Medium/Low findings are recorded as advisory follow-ups.
-- Demo on PR #1: deliberately seeded critical issue → **REJECT** → fixed → re-reviewed → **ACCEPT** → human merge.
-- Verdict is posted on the PR and the card; a rejected card stays in **Changes Requested** until fixed and re-reviewed.
+- Read-only judge on every PR: **Cloudflare security-audit** diff review plus edge-case and correctness review.
+- **Only Critical/High findings block merge** (`--fail-on high`); Medium/Low findings are recorded as advisory follow-ups.
+- Demo on PR #1: a critical issue was seeded on a feature branch → **REJECT** → fixed → re-reviewed → **ACCEPT** → human merge.
+- The verdict is posted on the PR and the card; a rejected card stays in **Changes Requested** until fixed and re-reviewed.
 - Post-merge incremental audit: **REJECT opens an auto-revert PR** and blocks deployment.
 
 ::: notes
-(60 sec) I added the judge gate myself: an agent that reviews each change for security, correctness, edge cases and tests using Cloudflare's security-audit skill. It caught the deliberately seeded critical issue on the feature branch (never on master); the card moved to Changes Requested with findings; after the fix it was accepted and merged. The policy is thresholded on purpose: only Critical/High block, and minor issues are follow-ups so review doesn't stall. Explain fail-closed behaviour and the post-merge safety net.
+(100 sec) I added the judge gate on top of the demo. A read-only judge runs on every PR: Cloudflare's security-audit diff review plus edge-case review. Only Critical/High findings block; Medium and Low become advisory follow-ups. On PR #1 a critical issue was seeded on a feature branch, never on master. The judge rejected it, the card moved to Changes Requested, we fixed it and re-reviewed, and the final verdict was ACCEPT before human merge. After merge, a REJECT opens an auto-revert PR and blocks deployment. That fail-closed behaviour matters.
 :::
 
-# Live evidence
+# Scaling and resilience
 
-![Backlog.md live kanban after PR #1 merged](img/kanban-board.png)
+- **Scale out:** stateless FastAPI replicas behind a load balancer; Redis cache for hot reads; queue and workers for slow jobs; PostgreSQL read replicas and connection pooling.
+- **Resilience:** deploy across at least two availability zones; regional DR with explicit RTO and RPO; tested backups and restore drills; backward-compatible migrations during rollout.
+- **Design plan for discussion:** these pieces are not built in the local Docker demo.
 
 ::: notes
-(30 sec) Show the board briefly: 13 cards Done, including judge review, SQLi fix, integration, local deploy; only rehearsal/recording remains. Show PR #1 if asked: REJECT comment then ACCEPT comment; CI checks green. Keep this to evidence, not code detail.
+(80 sec) For discussion only; the demo stays on local Docker. Scale out: stateless FastAPI replicas behind a load balancer; Redis for cache and a queue plus workers for slow work; PostgreSQL read replicas and connection pooling; health checks and rolling or canary releases. Resilience: at least two availability zones, regional DR with explicit RTO and RPO, tested backups and restore drills, and backward-compatible migrations during rollout. Mention that these pieces are planned, not built in the local demo.
 :::
 
-# Scaling model (presentation only)
+# Portability and heterogeneous environments
 
-- **Stateless tier:** React SPA + FastAPI replicas behind a load balancer / ingress; scale horizontally with health checks and rolling releases.
-- **Stateful tier:** PostgreSQL on a managed instance with backups, read replicas and connection pooling; vertical scale for the primary.
-- **Performance:** Redis cache, session strategy (stateless JWT today; shared Redis sessions/cookies for revocation), asynchronous work via a queue and workers.
-- **Resilience:** multiple availability zones, regional DR topology; define RTO/RPO, failure domains, backup/restore tests.
-- **Contracts:** stateless APIs, idempotent workers, migrations backward compatible during rollout.
+- **Public cloud:** Azure (Container Apps/AKS + Flexible Server), AWS (ECS/EKS + RDS), GCP (Cloud Run/GKE + Cloud SQL).
+- **Heterogeneous estate:** private cloud, VMs and hypervisors; Kubernetes on-prem or in cloud; OCI images, Helm and GitOps for consistent delivery.
+- **Identity and operations:** OIDC/SSO and workload identity; secrets in Key Vault, KMS or Vault; observability, policy-as-code and cost controls.
+- **Trade-off:** managed services reduce operations; a portable core reduces lock-in.
 
 ::: notes
-(40 sec) This part is deliberately presentation-only; I did not build Redis/queue/HA in two days. Walk the model: API is stateless so horizontal scaling is natural; Postgres is the stateful tier; move email/async tasks to a queue; caching for hot reads; session handling evolves from local JWT to shared store when revocation is required; multi-AZ and DR with explicit RTO/RPO. Mention trade-offs: managed services reduce ops, self-hosting reduces lock-in.
+(80 sec) Portability: containers and PostgreSQL anchor the core. On Azure that maps to Container Apps or AKS with Flexible Server; on AWS to ECS or EKS with RDS; on GCP to Cloud Run or GKE with Cloud SQL. In a mixed estate add private cloud, VMs and hypervisors, and Kubernetes on-prem or in cloud, with consistent OCI images, Helm and GitOps. Identity and secrets stay external: OIDC/SSO, workload identity, Key Vault, KMS or Vault. Day-2 needs observability, policy-as-code and cost controls. Trade-off: managed services reduce operations; a portable core reduces lock-in, so decide per workload.
 :::
 
-# Portability and heterogeneous estate
+# Takeaways
 
-- **Portable core:** containers + PostgreSQL + externalised config/secrets; maps to Azure (Container Apps/AKS + Flexible Server), AWS (ECS/EKS + RDS), GCP (Cloud Run/GKE + Cloud SQL).
-- **Heterogeneous infrastructure:** public cloud, private cloud, VMs/hypervisors and Kubernetes, with consistent packaging, deployment and policy.
-- **Data and integration:** consistency, replication, network latency and connectivity; service dependencies documented.
-- **Identity and secrets:** Entra ID / managed identities, Key Vault / equivalent secret managers; least privilege.
-- **Trade-off:** managed platform speed vs portability and control; decide per workload, keep the core portable.
+- **Context beats prompts:** spec, skills and board cards make agents predictable.
+- **Visibility earns autonomy:** parallel agents need clear control points and approvals.
+- **Automate the safe parts:** gate reviews in CI; keep humans at merge and production.
+- **Close:** a working app, a real agentic workflow and a judge gate that earns trust.
 
 ::: notes
-(35 sec) Explain how the same artifacts deploy across hyperscalers and mixed estates. Emphasise that the application stays simple: containers and Postgres are the portability anchor; cloud-specific services sit around them behind clear interfaces. Call out identity/secrets and network connectivity as the usual integration pain points.
+(60 sec) Close with three takeaways: context beats prompts; visibility earns autonomy; automate the safe parts. Then the line: architecture stays portable, agents stay bounded, humans keep the keys. If asked about limits, say honestly: local Docker only; Redis, queue, HA and OpenTelemetry are narrative only, not built; minor code-level advisories are tracked as follow-ups; the CI judge is gated behind repository variables/secrets in this demo; dev secrets are local-only. Repo/PR: github.com/muzammil-iftikhar/interview-assessment (PR #1). Live: localhost:8000, kanban localhost:6420.
 :::
-
-# Operations and the road to agentic CI/CD
-
-- **Observability:** unified logs, metrics and traces (OpenTelemetry, Prometheus/Grafana, EFK); health checks, SLOs and alerts.
-- **Governance and security:** policy-as-code, least privilege, audit logs, cost guardrails and deployment controls.
-- **Day-2:** patching, capacity, backup/DR drills, incident response and runbooks.
-- **Evolution:** judge gate in CI → automated remediation/auto-revert → broader agentic CI/CD with policy enforcement.
-- **Takeaway:** a simple app and a real agentic workflow, repeatable and ready to scale.
-
-::: notes
-(30 sec) Close by linking today’s sandbox to the operating model: observability and policy first, then progressively automate what is safe. Summarise the three layers: architecture (simple portable core), agentic workflow (context + skills + subagents + board), and judgement (security-audit judge gate with human approval at boundaries). Be explicit that local Docker deployment and scaling/Redis/OTel content are intentionally demonstration-level/narrative.
-:::
-
-# Appendix — if asked for detail
-
-- **Repo/PR:** github.com/muzammil-iftikhar/interview-assessment · PR #1 merged (REJECT → fix → ACCEPT visible in comments).
-- **Local sandbox:** localhost:8000 (API + SPA) and localhost (Traefik); docs at /docs; seeded item “Interview demo item” with tags demo, fastapi.
-- **CI:** backend tests, Playwright 4 shards, Docker Compose build, Zizmor and pre-commit, all green on final PR.
-- **Judge:** Cloudflare security-audit skill + edge-case review; local run used for demo; workflow ready in repo gated by repository variables/secrets.
-- **Honest limits:** local Docker only; Redis/queue/HA/OTel are scaling narrative; minor code-level advisories are tracked as follow-up items.

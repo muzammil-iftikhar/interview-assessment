@@ -5,7 +5,7 @@ Short, plain answers for the likely SA-panel questions. Point to evidence where 
 ## Product & strategy
 
 **Q: What does the app do, and why this repo?**
-A: It is a deliberately simple multi-user item/task tracker: log in, create/edit/delete items with title, description and tags, filter by tag. React UI + FastAPI API + PostgreSQL in Docker. I used the official FastAPI full-stack template so auth, migrations, generated API client and tests were already solved. The demo is a realistic vertical slice used to show the agentic delivery lifecycle and architecture reasoning in a 2-day exercise. The same approach maps to enterprise workloads.
+A: It is a multi-user item/task tracker: log in, create/edit/delete items with title, description and tags, filter by tag. React UI + FastAPI API + PostgreSQL in Docker. I used the official FastAPI full-stack template so auth, migrations, generated API client and tests were already solved. The demo is a realistic vertical slice used to show the agentic delivery lifecycle and architecture reasoning in a 2-day exercise. The same approach maps to enterprise workloads.
 
 **Q: Why tags stored the way they are (single column vs join table)?**
 A: The ADR chose the simplest shape that fits the only query (exact single-tag filter) and keeps one migration with no new dependency. Trade-off: no dedicated index yet → slower at volume; the ADR records adding an index when filter volume grows. A join table is the migration path if multi-tag or tag analytics become requirements.
