@@ -1,15 +1,15 @@
 ---
 id: IA-2
 title: 'Backend: Item.tags model, migration, tag filter API, pytest'
-status: Review
+status: Done
 assignee:
   - '@worker-t1'
 created_date: '2026-12-19T11:55:03Z'
-updated_date: '2026-12-19T14:56:44Z'
+updated_date: '2026-12-19T15:20:49Z'
 field_updated_at:
-  status: '2026-12-19T14:56:44.580Z'
+  status: '2026-12-19T15:20:49.335Z'
   assignee: '2026-12-19T12:01:15.436Z'
-  content: '2026-12-19T14:56:44.580Z'
+  content: '2026-12-19T15:20:49.335Z'
 labels:
   - backend
 dependencies: []
@@ -23,6 +23,9 @@ workflow_history:
   - at: '2026-12-19T14:56:44Z'
     from: In Progress
     status: Review
+  - at: '2026-12-19T15:20:49Z'
+    from: Review
+    status: Done
 ---
 
 ## Description
@@ -49,6 +52,15 @@ created: 2026-12-19T14:56:44Z
 ---
 
 t1-recover: backend tags model + ARRAY migration + tag filter + 285 lines tests; 71 passed, coverage 93%, ruff/mypy clean; commit fd3e62b on t1-backend-mxuexnbx.
+
+---
+
+author: @orchestrator
+created: 2026-12-19T15:20:49Z
+
+---
+
+Merged to master via PR #1 (merge commit edd3c41) after final judge ACCEPT.
 
 ---
 <!-- COMMENTS:END -->

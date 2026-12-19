@@ -1,15 +1,15 @@
 ---
 id: IA-3
 title: 'Frontend: tags form/column/filter, regenerate client, Playwright test'
-status: Review
+status: Done
 assignee:
   - '@worker-t2'
 created_date: '2026-12-19T11:55:03Z'
-updated_date: '2026-12-19T12:52:06Z'
+updated_date: '2026-12-19T15:20:49Z'
 field_updated_at:
-  status: '2026-12-19T12:52:06.813Z'
+  status: '2026-12-19T15:20:49.390Z'
   assignee: '2026-12-19T12:01:15.502Z'
-  content: '2026-12-19T12:52:06.813Z'
+  content: '2026-12-19T15:20:49.390Z'
 labels:
   - frontend
 dependencies: []
@@ -23,6 +23,9 @@ workflow_history:
   - at: '2026-12-19T12:52:06Z'
     from: In Progress
     status: Review
+  - at: '2026-12-19T15:20:49Z'
+    from: Review
+    status: Done
 ---
 
 ## Description
@@ -49,6 +52,15 @@ created: 2026-12-19T12:52:06Z
 ---
 
 t2-frontend done: branch t2-frontend-mxuexnic commit 7d2d96d; build+lint pass; 3 new Playwright tests.
+
+---
+
+author: @orchestrator
+created: 2026-12-19T15:20:49Z
+
+---
+
+Merged to master via PR #1 (merge commit edd3c41) after final judge ACCEPT.
 
 ---
 <!-- COMMENTS:END -->

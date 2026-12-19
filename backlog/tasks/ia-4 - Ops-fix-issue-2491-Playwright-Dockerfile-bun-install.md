@@ -1,15 +1,15 @@
 ---
 id: IA-4
 title: 'Ops: fix issue #2491 Playwright Dockerfile bun install'
-status: Review
+status: Done
 assignee:
   - '@worker-t3'
 created_date: '2026-12-19T11:55:03Z'
-updated_date: '2026-12-19T14:56:20Z'
+updated_date: '2026-12-19T15:20:49Z'
 field_updated_at:
-  status: '2026-12-19T14:56:20.590Z'
+  status: '2026-12-19T15:20:49.451Z'
   assignee: '2026-12-19T12:01:15.566Z'
-  content: '2026-12-19T14:56:20.590Z'
+  content: '2026-12-19T15:20:49.451Z'
 labels:
   - ops
 dependencies: []
@@ -23,6 +23,9 @@ workflow_history:
   - at: '2026-12-19T14:56:20Z'
     from: In Progress
     status: Review
+  - at: '2026-12-19T15:20:49Z'
+    from: Review
+    status: Done
 ---
 
 ## Description
@@ -49,6 +52,15 @@ created: 2026-12-19T14:56:20Z
 ---
 
 t3-ops: frontend/Dockerfile.playwright now copies bun from oven/bun:1.3.12 stage (replaces failing curl install).
+
+---
+
+author: @orchestrator
+created: 2026-12-19T15:20:49Z
+
+---
+
+Merged to master via PR #1 (merge commit edd3c41) after final judge ACCEPT.
 
 ---
 <!-- COMMENTS:END -->
