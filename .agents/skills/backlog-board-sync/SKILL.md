@@ -5,7 +5,7 @@ description: Use when Superpowers saves an implementation plan or executes its t
 
 # Backlog.md Board Sync
 
-Superpowers writes design specs to `docs/superpowers/specs/` and plans to `docs/superpowers/plans/`. The Backlog.md board is the visible work board for the demo. Keep them in sync. Never edit `backlog/` files directly; use the `backlog` CLI from the main checkout only.
+Superpowers writes design specs to `docs/superpowers/specs/` and plans to `docs/superpowers/plans/`. The Backlog.md board is the visible work board for the demo. Keep them in sync. Never edit `backlog/` files directly. Always run the `backlog` CLI with the **main checkout** as working directory, even when Superpowers created a worktree for the feature: `cd /home/muzammil/personal/interview/interview-assessment && backlog ...`. The live browser at http://127.0.0.1:6420 reads that checkout's `backlog/` directory.
 
 ## 1. After the plan is approved
 
@@ -40,3 +40,4 @@ backlog task create "Task N: <task heading>" \
 - Keep the plan checkboxes and Backlog statuses consistent.
 - Worktree workers never edit `backlog/`; report status to the main session, which owns the board.
 - If the CLI fails, report the error and fix it; never hand-edit task files.
+- Board files live in the main checkout (on `master`), separate from the feature worktree. Do not stage `backlog/` changes in feature task commits.

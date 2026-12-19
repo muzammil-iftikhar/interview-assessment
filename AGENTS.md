@@ -76,7 +76,7 @@ cd frontend && bunx playwright test --ui         # or: bun run test:ui
 - Immediately after `writing-plans` saves/approves a plan: create **one Backlog card per plan task** via the `backlog` CLI in `Backlog`, with description, spec/plan references, acceptance criteria and dependencies. Report the card IDs.
 - During `executing-plans` / `subagent-driven-development`: move the current card to `In Progress` at task start, then `Review` when its tests/build pass and its commit exists (add a comment with commit SHA and test result). Never leave active work without an `In Progress` card.
 - PR/judge stages: `Judge Running` while the judge runs; `Changes Requested` on rejection; `Done` after final review/merge. Keep plan checkboxes and Backlog statuses in sync.
-- Never edit `backlog/` files directly; worktree workers report to the main session, which owns the board.
+- Run every `backlog` command from the **main checkout** `/home/muzammil/personal/interview/interview-assessment` (the directory running the live board), even if Superpowers creates a separate worktree for the feature. Never edit `backlog/` files directly; worktree workers report to the main session, which owns the board.
 
 ## Judge gate policy
 

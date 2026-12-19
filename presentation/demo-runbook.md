@@ -46,7 +46,7 @@ Superpowers is installed as a project-local pi package: `.pi/settings.json` list
 5. `requesting-code-review`: open PR #1 comments (initial REJECT, then ACCEPT); mention the read-only judge gate and `docs/judge-policy.md`.
 6. `finishing-a-development-branch`: run `docker compose ps`, open http://localhost:8000/; point at the human-approved merge and local deploy.
 
-If asked whether Superpowers is installed and active, run `pi list` (Project packages shows `git:github.com/obra/superpowers`) and point at the skills directory `.pi/git/github.com/obra/superpowers/skills/`. Superpowers auto-triggers on a fresh session; it is not a slash command.
+If asked whether Superpowers is installed and active, run `pi list` (Project packages shows `git:github.com/obra/superpowers`) and point at the skills directory `.pi/git/github.com/obra/superpowers/skills/`. Superpowers auto-triggers on a fresh session; it is not a slash command. If Superpowers creates a feature worktree, the `backlog-board-sync` skill still runs `backlog` from the main checkout (`/home/muzammil/personal/interview/interview-assessment`), so the live board at http://127.0.0.1:6420 updates.
 
 ## 10-minute demo flow (see presentation/outline.md for detail)
 - 0-2 min: repo fork + problem framing + strategy (spec/ADR, Backlog board, 3 parallel pi worktrees/subagents, Superpowers + Cloudflare security-audit skill, MCP).
