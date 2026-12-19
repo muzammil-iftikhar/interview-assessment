@@ -35,15 +35,15 @@ withholds secrets from fork pipelines. Fork PRs are reviewed manually by a maint
 - **Blocking threshold: `--fail-on high`.** Only **Critical** and **High** findings block
   (with the gate's default minimum confidence `medium` and scope `any`).
 - **Medium, Low, and advisory findings do not block.** They are still reported in the PR comment
-  and reports. Low-confidence and informational observations are advisory.
+  and reports; low-confidence and informational observations are advisory.
 - **Gate exit codes (fail closed):**
-  - `0` — pass (no blocking finding).
-  - `1` — at least one blocking finding: **REJECT**.
-  - `2` — reviewer output missing or malformed, or a file error: the review did not complete,
-    never "no findings": **REJECT** (job fails).
-  - `4` — no blocking finding, but the packet did not hold every changed line (diff budget
-    exceeded, 160000 bytes): review is incomplete: **REJECT** (job fails). Split large changes.
-  - `3` — only occurs when the optional second check is enabled; this repo keeps the second
+  - `0`: pass (no blocking finding).
+  - `1`: at least one blocking finding, so **REJECT**.
+  - `2`: reviewer output missing or malformed, or a file error. The review did not complete;
+    it never counts as "no findings": **REJECT** (job fails).
+  - `4`: no blocking finding, but the packet did not hold every changed line (diff budget
+    exceeded, 160000 bytes). The review is incomplete: **REJECT** (job fails). Split large changes.
+  - `3`: only occurs when the optional second check is enabled; this repo keeps the second
     check off with `--fail-on high` (the skill recommends the second check only with
     `--fail-on medium`).
 - **Overall verdict:** `ACCEPT` only when both the security diff-review gate and the edge-case
@@ -53,10 +53,10 @@ withholds secrets from fork pipelines. Fork PRs are reviewed manually by a maint
 
 ### Multi-angle Review Scope
 
-1. **Security diff review** — Cloudflare `security-audit` diff-review packet: reviewer
+1. **Security diff review**: Cloudflare `security-audit` diff-review packet with reviewer
    instructions, threat model (when present), and the change; findings follow the review schema
    and are gated with `gate.cjs --fail-on high`.
-2. **Edge-case review** — same packet builder and gate, with a correctness-focused instruction
+2. **Edge-case review**: same packet builder and gate, with a correctness-focused instruction
    set covering:
    - correctness (logic, defaults, edge inputs, error handling)
    - API contract compatibility (schemas, status codes, query params, pagination, clients)
@@ -106,21 +106,21 @@ withholds secrets from fork pipelines. Fork PRs are reviewed manually by a maint
 ## Seeded SQL Injection Demo
 
 The deliberate seeded SQL injection used for the judge demo (IA-9/IA-10) lives **only on a
-feature branch — never on `master`**. The feature-branch PR is expected to receive
+feature branch, never on `master`**. The feature-branch PR is expected to receive
 `REJECT` from the judge; the fix is committed on the same branch and re-reviewed to
 `ACCEPT` before merge. If an injection ever reached `master`, the post-merge audit would
 reject it and open a revert PR. Never merge a known-vulnerable demo commit to `master`.
 
 ## Local `pi` Judge Demo vs CI Model Secret
 
-- **Local demo:** run the same flow by hand from the repo root — build the packet with
+- **Local demo:** run the same flow by hand from the repo root: build the packet with
   `node .agents/skills/security-audit/diff-review/build-packet.cjs --base origin/master --head HEAD --out ... --meta ...`,
   give the packet to a local read-only `pi` judge session (local provider login, file read/grep
   tools only, no shell/write/network), save its final JSON reply, then run
   `gate.cjs --fail-on high`. No repository secret is involved; local credentials stay local.
 - **CI:** the model-backed reviewer is parameterized by:
-  - repository secret **`MODEL_API_KEY`** — the only credential exposed to the reviewer steps;
-  - repository variable **`JUDGE_AGENT_CMD`** — a headless read-only agent command that reads
+  - repository secret **`MODEL_API_KEY`**, the only credential exposed to the reviewer steps;
+  - repository variable **`JUDGE_AGENT_CMD`**, a headless read-only agent command that reads
     the packet prompt on stdin, prints the final reply on stdout, runs in the checkout, and
     exits non-zero on failure. It must expose only file read/search tools (no shell, write,
     network, or extra skills).

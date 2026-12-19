@@ -29,7 +29,7 @@ h1{font-family:Cambria,Georgia,serif;font-size:34px;color:#0C1F2A;letter-spacing
 .chip.red{background:#FFE7E4;color:#A52E22}.chip.green{background:#D8F5EF;color:#0A6E61}.chip.amber{background:#FCEDD2;color:#8A5A0A}
 .small{font-size:12px;color:#5B6E78;margin-top:5px}
 </style></head><body>
-<div class="head"><div><h1>Agentic delivery architecture</h1><div class="sub">Simple app as the vehicle · React SPA + FastAPI + PostgreSQL · built and governed by an agentic workflow</div></div><div class="tag">LOCAL DOCKER SANDBOX</div></div>
+<div class="head"><div><h1>Agentic delivery architecture</h1><div class="sub">Small demo app · React SPA + FastAPI + PostgreSQL · built and governed by an agentic workflow</div></div><div class="tag">LOCAL DOCKER SANDBOX</div></div>
 <div class="bands">
   <div class="band work"><div class="label">1 · AGENT WORKBENCH</div><div class="flow">
     <div class="node"><b>pi orchestrator</b><span>AGENTS.md · spec/ADR<br/>installed skills</span></div><div class="arrow">→</div>
@@ -41,7 +41,7 @@ h1{font-family:Cambria,Georgia,serif;font-size:34px;color:#0C1F2A;letter-spacing
     <div class="node"><b>Fork + PR</b><span>reviewed change<br/>never direct to master</span></div><div class="arrow">→</div>
     <div class="node"><b>GitHub CI</b><span>tests · Playwright e2e<br/>Compose build · lint</span></div><div class="arrow">→</div>
     <div class="node"><b>Judge agent</b><span>Cloudflare security-audit<br/>+ edge-case review</span></div><div class="arrow">→</div>
-    <div class="node reject"><b>Verdict</b><span><span class="chip red">REJECT</span> Critical / Major only → fix<br/><span class="chip green">ACCEPT</span> → human merge · post-merge revert path</span></div>
+    <div class="node reject"><b>Verdict</b><span><span class="chip red">REJECT</span> Critical / High only → fix<br/><span class="chip green">ACCEPT</span> → human merge · post-merge revert path</span></div>
   </div></div>
   <div class="band run"><div class="label">3 · DEPLOYED RUNTIME</div><div class="flow">
     <div class="node"><b>Browser</b><span>React SPA<br/>login · items · tags filter</span></div><div class="arrow">→</div>

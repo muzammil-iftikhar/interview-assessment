@@ -4,7 +4,7 @@ Grounded strictly in resume facts. Use each story in ~90 seconds; lead with the 
 
 ## Story 1 — Viafone: Azure platform for an agentic AI application
 
-- **Situation:** Viafone needed production Azure infrastructure for an agentic AI application — a greenfield platform with strict security, governance and delivery-speed expectations.
+- **Situation:** Viafone needed production Azure infrastructure for an agentic AI application: a greenfield platform with strict security, governance and delivery-speed expectations.
 - **Task:** As Senior Systems Architect, design the Azure landing zone and end-to-end platform for the AI app, and remove manual delivery toil.
 - **Action (trade-offs):** Chose AKS for portable, workload-controlled orchestration; Azure AI Foundry for managed model access; Application Gateway + WAF and Azure Firewall for layered edge/egress security; Postgres, Redis, Blob and Key Vault for state/cache/documents/secrets; Flux CD for GitOps; built a Pi AI harness to automate repetitive manual work. Trade-off: AKS adds ops overhead vs PaaS simplicity, accepted for control/portability; managed AI Foundry vs self-hosted models, accepted for speed/compliance.
 - **Result:** Delivered a secure, GitOps-managed foundation for agentic AI on Azure; reduced manual work via the Pi AI harness; integrated identity/secrets/network controls from day one.
@@ -50,8 +50,8 @@ Grounded strictly in resume facts. Use each story in ~90 seconds; lead with the 
 ## Part 3 rapid Q&A notes
 
 - **Why Systems Limited?** Right fit for enterprise-scale transformation: strong Azure/AI, integration and managed-services footprint, plus a culture of learning; my background in telecom/AI platforms and multi-cloud K8s maps directly to client outcomes.
-- **Role fit:** Senior Solutions Architect — translate business goals into secure, scalable, cost-aware architectures; hands-on across Azure, K8s, GitOps/CI-CD, observability and AI platforms; comfortable in pre-sales/RFP and delivery governance.
-- **Reflections on the exercise:** The item-tags slice is small but tests the full vertical: schema/migration, API contract, authz scoping, generated client, UI/Playwright and judge/security gates. I focus on smallest correct change, explicit contracts and automated verification; trade-offs are documented in ADR/feature spec.
+- **Role fit:** Senior Solutions Architect: translate business goals into secure, scalable, cost-aware architectures; hands-on across Azure, K8s, GitOps/CI-CD, observability and AI platforms; comfortable in pre-sales/RFP and delivery governance.
+- **Reflections on the exercise:** The item-tags slice is small but tests the full vertical: schema/migration, API contract, authz scoping, generated client, UI/Playwright and judge/security gates. I focus on the smallest correct change, explicit contracts and automated verification; trade-offs are documented in ADR/feature spec.
 - **What I valued in the process:** Clear scope, ADR/spec artifacts, security gate and human merge approval; shows how the team uses agents responsibly.
 - **Questions to ask the interviewer:**
   1. What does success look like for this SA role in the first 90 days?

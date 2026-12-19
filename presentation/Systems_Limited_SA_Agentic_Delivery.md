@@ -9,18 +9,18 @@ date: "Monday, 21 December 2026"
 
 - A deliberately simple **multi-user item/task tracker**: login, create/edit/delete items (title, description, **tags**), filter by tag.
 - **React SPA → FastAPI API → PostgreSQL**, running locally as a single Docker Compose stack.
-- **Purpose:** it is a vehicle to demonstrate the end-to-end **agentic delivery lifecycle and architecture reasoning** in a two-day exercise — not product complexity.
+- **Purpose:** give the end-to-end **agentic delivery lifecycle and architecture reasoning** a real codebase to work on in a two-day exercise; product complexity is not the point.
 - The same workflow and architecture patterns map directly to enterprise workloads.
 
 ::: notes
-(20 sec) "For the prepared exercise I forked a small open-source full-stack starter: a multi-user task/item tracker with login, CRUD items, tags and tag filtering — React, FastAPI, PostgreSQL, running in Docker. The app is intentionally simple; its purpose is to give a real codebase to demonstrate an end-to-end agentic engineering and architecture workflow. The same delivery approach maps to enterprise-scale workloads."
+(20 sec) "For the prepared exercise I forked a small open-source full-stack starter: a multi-user task/item tracker with login, CRUD items, tags and tag filtering, built with React, FastAPI and PostgreSQL and running in Docker. The app is intentionally simple. Its purpose is to give a real codebase for an end-to-end agentic engineering and architecture workflow, and the same delivery approach maps to enterprise-scale workloads."
 :::
 
 # Strategy — how the work was structured
 
 - Forked the public repo into my own repository (single remote; no upstream), then **spec + ADR first**.
 - Ran a coding agent with **subagents** (`scout`, `researcher`, `worker`) across **three parallel git worktrees**.
-- Provided context through **AGENTS.md, the feature spec/ADR, skills, and board cards** — not just one-off prompts.
+- Provided context through **AGENTS.md, the feature spec/ADR, skills and board cards**, not one-off prompts.
 - Kept work visible on a **Backlog.md live kanban**: Backlog → In Progress → Review → Judge Running → Changes Requested → Done.
 - **Automation inside the sandbox; human approval at merge and outside the sandbox.**
 
@@ -51,13 +51,13 @@ date: "Monday, 21 December 2026"
 # Judge gate — review at agent speed
 
 - Read-only judge on every PR: **Cloudflare security-audit** diff review + edge-case/correctness review.
-- **Only Critical/Major issues block merge** (`--fail-on high`); Medium/Low findings are recorded as advisory follow-ups.
+- **Only Critical/High issues block merge** (`--fail-on high`); Medium/Low findings are recorded as advisory follow-ups.
 - Demo on PR #1: deliberately seeded critical issue → **REJECT** → fixed → re-reviewed → **ACCEPT** → human merge.
 - Verdict is posted on the PR and the card; a rejected card stays in **Changes Requested** until fixed and re-reviewed.
 - Post-merge incremental audit: **REJECT opens an auto-revert PR** and blocks deployment.
 
 ::: notes
-(60 sec) This is the part I added explicitly: a judge agent that reviews changes from multiple angles (security, correctness, edge cases, tests) using Cloudflare's security-audit skill. It caught the deliberately seeded critical issue on the feature branch (never on master); the card moved to Changes Requested with findings; after the fix it was accepted and merged. Policy is deliberately thresholded: only Critical/Major block; minor issues are follow-ups, avoiding review paralysis. Explain fail-closed behaviour and the post-merge safety net.
+(60 sec) I added the judge gate myself: an agent that reviews each change for security, correctness, edge cases and tests using Cloudflare's security-audit skill. It caught the deliberately seeded critical issue on the feature branch (never on master); the card moved to Changes Requested with findings; after the fix it was accepted and merged. The policy is thresholded on purpose: only Critical/High block, and minor issues are follow-ups so review doesn't stall. Explain fail-closed behaviour and the post-merge safety net.
 :::
 
 # Live evidence
@@ -71,7 +71,7 @@ date: "Monday, 21 December 2026"
 # Scaling model (presentation only)
 
 - **Stateless tier:** React SPA + FastAPI replicas behind a load balancer / ingress; scale horizontally with health checks and rolling releases.
-- **Stateful tier:** PostgreSQL — managed instance, backups, read replicas and connection pooling; vertical scale for the primary.
+- **Stateful tier:** PostgreSQL on a managed instance with backups, read replicas and connection pooling; vertical scale for the primary.
 - **Performance:** Redis cache, session strategy (stateless JWT today; shared Redis sessions/cookies for revocation), asynchronous work via a queue and workers.
 - **Resilience:** multiple availability zones, regional DR topology; define RTO/RPO, failure domains, backup/restore tests.
 - **Contracts:** stateless APIs, idempotent workers, migrations backward compatible during rollout.
@@ -83,7 +83,7 @@ date: "Monday, 21 December 2026"
 # Portability and heterogeneous estate
 
 - **Portable core:** containers + PostgreSQL + externalised config/secrets; maps to Azure (Container Apps/AKS + Flexible Server), AWS (ECS/EKS + RDS), GCP (Cloud Run/GKE + Cloud SQL).
-- **Heterogeneous infrastructure:** public cloud, private cloud, VMs/hypervisors and Kubernetes — consistent packaging, deployment and policy.
+- **Heterogeneous infrastructure:** public cloud, private cloud, VMs/hypervisors and Kubernetes, with consistent packaging, deployment and policy.
 - **Data and integration:** consistency, replication, network latency and connectivity; service dependencies documented.
 - **Identity and secrets:** Entra ID / managed identities, Key Vault / equivalent secret managers; least privilege.
 - **Trade-off:** managed platform speed vs portability and control; decide per workload, keep the core portable.
@@ -98,7 +98,7 @@ date: "Monday, 21 December 2026"
 - **Governance and security:** policy-as-code, least privilege, audit logs, cost guardrails and deployment controls.
 - **Day-2:** patching, capacity, backup/DR drills, incident response and runbooks.
 - **Evolution:** judge gate in CI → automated remediation/auto-revert → broader agentic CI/CD with policy enforcement.
-- **Takeaway:** a simple app, a real agentic workflow — repeatable and ready to scale.
+- **Takeaway:** a simple app and a real agentic workflow, repeatable and ready to scale.
 
 ::: notes
 (30 sec) Close by linking today’s sandbox to the operating model: observability and policy first, then progressively automate what is safe. Summarise the three layers: architecture (simple portable core), agentic workflow (context + skills + subagents + board), and judgement (security-audit judge gate with human approval at boundaries). Be explicit that local Docker deployment and scaling/Redis/OTel content are intentionally demonstration-level/narrative.
@@ -108,6 +108,6 @@ date: "Monday, 21 December 2026"
 
 - **Repo/PR:** github.com/muzammil-iftikhar/interview-assessment · PR #1 merged (REJECT → fix → ACCEPT visible in comments).
 - **Local sandbox:** localhost:8000 (API + SPA) and localhost (Traefik); docs at /docs; seeded item “Interview demo item” with tags demo, fastapi.
-- **CI:** backend tests, Playwright 4 shards, Docker Compose build, Zizmor, pre-commit — all green on final PR.
+- **CI:** backend tests, Playwright 4 shards, Docker Compose build, Zizmor and pre-commit, all green on final PR.
 - **Judge:** Cloudflare security-audit skill + edge-case review; local run used for demo; workflow ready in repo gated by repository variables/secrets.
 - **Honest limits:** local Docker only; Redis/queue/HA/OTel are scaling narrative; minor code-level advisories are tracked as follow-up items.

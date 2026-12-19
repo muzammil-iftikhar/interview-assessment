@@ -102,21 +102,21 @@ for num, h1, body in pillars:
     py += 1.42
 text(s, 0.8, 1.22, 7.2, 0.3, [{"text": "SOLUTIONS ARCHITECT INTERVIEW", "size": 12, "bold": True, "color": MINT}])
 text(s, 0.8, 1.66, 7.1, 1.9, [{"text": "Agentic\nApplication Delivery", "size": 48, "bold": True, "font": "Cambria", "color": WHITE, "line_spacing": 0.95}])
-text(s, 0.8, 3.72, 6.7, 1.05, [{"text": "A deliberately simple app, a real agentic workflow — and a judge gate to trust it.", "size": 20, "color": rgb("C7D6DA"), "line_spacing": 1.1}])
+text(s, 0.8, 3.72, 6.7, 1.05, [{"text": "A simple app, a real agentic workflow, and a judge gate that earns trust.", "size": 20, "color": rgb("C7D6DA"), "line_spacing": 1.1}])
 circle(s, 0.82, 5.42, 0.16, AMBER)
 text(s, 1.12, 5.32, 6.0, 0.35, [{"text": "Muzammil Iftikhar", "size": 18, "bold": True, "color": WHITE}])
 text(s, 1.12, 5.72, 6.0, 0.3, [{"text": "Systems Limited  ·  Monday, 21 December 2026", "size": 13, "color": DARK_MUTED}])
-note(s, "0:00-0:30  Open: 'For the prepared exercise I used a small open-source starter as a vehicle to demonstrate an end-to-end agentic engineering workflow and the architecture around it.' Three layers today: a simple portable architecture, an agentic delivery workflow, and a judge gate that earns trust before merge.")
+note(s, "0:00-0:30  Open: 'For the prepared exercise I used a small open-source starter to demonstrate an end-to-end agentic engineering workflow and the architecture around it.' Three parts today: a simple portable architecture, an agentic delivery workflow, and a judge gate that earns trust before merge.")
 
 # ---------------- Slide 2 — What the app is ----------------
 s = prs.slides.add_slide(BLANK); bg(s, LIGHT)
 text(s, 0.7, 0.42, 10.0, 0.28, [{"text": "THE VEHICLE", "size": 11, "bold": True, "color": TEAL_DARK}])
 text(s, 0.7, 0.72, 11.9, 0.6, [{"text": "A deliberately simple app", "size": 34, "bold": True, "font": "Cambria", "color": INK}])
-text(s, 0.7, 1.35, 11.5, 0.35, [{"text": "A multi-user item tracker, built to show the delivery workflow — not product complexity.", "size": 15, "color": MUTED}])
+text(s, 0.7, 1.35, 11.5, 0.35, [{"text": "A multi-user item tracker, simple on purpose, used to show the delivery workflow.", "size": 15, "color": MUTED}])
 rows = [
     ("1", "What it does", "Login · create items · tag and filter.", TEAL),
     ("2", "The stack", "React → FastAPI → PostgreSQL, in Docker.", TEAL),
-    ("3", "Why this app", "Simple on purpose — a real codebase for the workflow.", AMBER),
+    ("3", "Why this app", "Simple on purpose: a real codebase to run the workflow against.", AMBER),
 ]
 ry = 2.08
 for num, h1, body, col in rows:
@@ -150,13 +150,13 @@ def mock_item(y, title, desc, tags):
 mock_item(3.46, "Interview demo item", "Seeded record for the walkthrough", ["demo", "fastapi"])
 mock_item(4.36, "Prepare for Systems Limited", "Review deck and architecture", ["interview", "prep"])
 mock_item(5.26, "Publish API docs", "Confirm OpenAPI reference", ["docs"])
-text(s, 8.15, 6.30, 4.35, 0.3, [{"text": "Product view — items, tags and tag filter", "size": 11, "color": MUTED, "align": PP_ALIGN.CENTER}], align=PP_ALIGN.CENTER)
+text(s, 8.15, 6.30, 4.35, 0.3, [{"text": "Product view: items, tags and tag filter", "size": 11, "color": MUTED, "align": PP_ALIGN.CENTER}], align=PP_ALIGN.CENTER)
 footer(s, 2)
-note(s, "0:30-1:10  Say: 'It is a multi-user item tracker: login, create items with tags, and filter by tag. React SPA, FastAPI API, PostgreSQL — running locally in Docker.' Then the purpose: 'The app is intentionally simple; it is a vehicle to demonstrate the agentic delivery lifecycle and architecture reasoning. The same approach maps to enterprise workloads.' Keep this to 30-40 seconds and move on.")
+note(s, "0:30-1:10  Say: 'It's a multi-user item tracker: login, create items with tags, and filter by tag. React SPA, FastAPI API, PostgreSQL, running locally in Docker.' Then the purpose: 'The app is intentionally simple. I used it to demonstrate the agentic delivery lifecycle and the architecture reasoning around it. The same approach maps to enterprise workloads.' Keep this to 30-40 seconds and move on.")
 
 # ---------------- Slide 3 — Strategy ----------------
 s = prs.slides.add_slide(BLANK); bg(s, LIGHT)
-header(s, "OPERATING MODEL", "How the work was structured", "The agent is part of the workflow — with visible control points.")
+header(s, "OPERATING MODEL", "How the work was structured", "The agent is part of the workflow, with clear control points.")
 cards = [
     ("1", "Context", "AGENTS.md, spec/ADR, skills and board cards set the rules."),
     ("2", "Plan", "Work becomes visible cards with clear acceptance criteria."),
@@ -173,16 +173,16 @@ for i, (num, h1, body) in enumerate(cards):
 box(s, 0.7, 5.35, 11.93, 0.82, PALE_TEAL, radius=0.1)
 text(s, 0.98, 5.56, 11.4, 0.4, [{"text": "Automate inside the sandbox  ·  keep humans at merge and beyond", "size": 15.5, "bold": True, "color": TEAL_DARK}])
 footer(s, 3)
-note(s, "1:10-2:20  Walk the operating model in one breath: context is deliberate (AGENTS.md, spec/ADR, installed skills, board cards); work is planned as visible cards; three parallel tasks ran in their own worktrees driven by scout → researcher → worker subagents; validation runs through CI and a read-only judge, with a human approving the merge. This is the plan → design → build → test → deploy → maintain lifecycle.")
+note(s, "1:10-2:20  Walk through the operating model: context is set up on purpose (AGENTS.md, spec/ADR, installed skills, board cards). Work is planned as visible cards. Three tasks ran in parallel, each in its own worktree, with scout → researcher → worker subagents. Validation goes through CI and a read-only judge, and a human approves the merge. This covers the whole lifecycle: plan → design → build → test → deploy → maintain.")
 
 # ---------------- Slide 4 — Architecture image ----------------
 s = prs.slides.add_slide(BLANK); bg(s, LIGHT)
 s.shapes.add_picture(IMG + "architecture.png", 0, 0, width=prs.slide_width, height=prs.slide_height)
-note(s, "2:20-3:10  Point top-to-bottom: (1) the agent workbench — orchestrator, subagents/worktrees, live kanban, MCP servers; (2) the quality gate — PR, CI, read-only judge using the Cloudflare security-audit skill, ACCEPT/REJECT, human merge and post-merge revert path; (3) runtime — browser → Traefik → FastAPI container serving the API and built React SPA → PostgreSQL 18. Emphasise it is deliberately local Docker: no cloud dependency, fully reproducible.")
+note(s, "2:20-3:10  Point top to bottom: (1) the agent workbench with the orchestrator, subagents and worktrees, live kanban, and MCP servers; (2) the quality gate: PR, CI, read-only judge using the Cloudflare security-audit skill, ACCEPT/REJECT, human merge, and the post-merge revert path; (3) runtime: browser → Traefik → FastAPI container serving the API and built React SPA → PostgreSQL 18. Emphasise that it's local Docker on purpose: no cloud dependency, fully reproducible.")
 
 # ---------------- Slide 5 — Live evidence ----------------
 s = prs.slides.add_slide(BLANK); bg(s, LIGHT)
-header(s, "LIVE EVIDENCE", "Working, and visibly so", "One simple app — delivered through a visible agentic workflow.")
+header(s, "LIVE EVIDENCE", "Working, and on display", "One simple app, delivered through a visible agentic workflow.")
 stats = [
     ("73", "tests passing", "backend suite"),
     ("93%", "coverage", "above the 90% gate"),
@@ -211,16 +211,16 @@ for i, st in enumerate(stages):
 text(s, 0.95, 5.62, 11.3, 0.3, [{"text": "3 parallel worktree tasks  ·  MCP in use: GitHub · Context7 · chrome-devtools", "size": 14, "color": INK}])
 text(s, 0.95, 6.06, 11.3, 0.3, [{"text": "Live locally: app localhost:8000  ·  kanban localhost:6420", "size": 14, "color": INK}])
 footer(s, 5)
-note(s, "3:10-4:40  Use this as the proof beat: 73 backend tests at 93% coverage, Playwright across four shards, Docker Compose build, workflow security lint and pre-commit all green on the final PR. PR #1 carries the visible REJECT then ACCEPT judge comments. The board has six stages; 13 cards done, 2 in flight. Three parallel tasks ran in separate worktrees (backend, frontend, ops/CI) with scout → researcher → worker subagents; MCP in use: GitHub for PRs/comments, Context7 for docs grounding, chrome-devtools for live browser verification. Local sandbox at localhost:8000; kanban at localhost:6420. No cloud account used.")
+note(s, "3:10-4:40  This is the evidence: 73 backend tests at 93% coverage, Playwright across four shards, Docker Compose build, workflow security lint and pre-commit all green on the final PR. PR #1 carries the visible REJECT then ACCEPT judge comments. The board has six stages; 13 cards done, 2 in flight. Three parallel tasks ran in separate worktrees (backend, frontend, ops/CI) with scout → researcher → worker subagents; MCP in use: GitHub for PRs/comments, Context7 for docs grounding, chrome-devtools for live browser verification. Local sandbox at localhost:8000; kanban at localhost:6420. No cloud account used.")
 
 # ---------------- Slide 6 — Judge gate (dark) ----------------
 s = prs.slides.add_slide(BLANK); bg(s, DARK)
 text(s, 0.7, 0.42, 10.0, 0.28, [{"text": "JUDGE GATE", "size": 11, "bold": True, "color": MINT}])
 text(s, 0.7, 0.72, 11.0, 0.6, [{"text": "Review at agent speed", "size": 34, "bold": True, "font": "Cambria", "color": WHITE}])
-text(s, 0.7, 1.34, 11.0, 0.35, [{"text": "A read-only judge reviews every PR — security plus edge cases — before merge.", "size": 15, "color": DARK_MUTED}])
+text(s, 0.7, 1.34, 11.0, 0.35, [{"text": "A read-only judge reviews every PR before merge for security and edge cases.", "size": 15, "color": DARK_MUTED}])
 left = [
     ("1", "Read-only by design", "Cloudflare security-audit + edge-case review. No write access."),
-    ("2", "Block only what matters", "Critical / Major block. Everything else is a follow-up."),
+    ("2", "Block only what matters", "Critical / High block. Everything else is a follow-up."),
     ("3", "Human at the boundary", "ACCEPT → human merge. Post-merge REJECT → revert PR."),
 ]
 ly = 2.05
@@ -230,10 +230,10 @@ for num, h1, body in left:
     text(s, 1.35, ly + 0.37, 5.45, 0.75, [{"text": body, "size": 14, "color": DARK_MUTED, "line_spacing": 1.08}])
     ly += 1.43
 box(s, 7.40, 1.58, 5.25, 4.95, DARK2, radius=0.06)
-text(s, 7.72, 1.84, 4.6, 0.25, [{"text": "PR #1 — LIVE DEMO", "size": 10.5, "bold": True, "color": MINT}])
+text(s, 7.72, 1.84, 4.6, 0.25, [{"text": "PR #1 · LIVE DEMO", "size": 10.5, "bold": True, "color": MINT}])
 box(s, 7.72, 2.18, 4.60, 1.34, rgb("3A2324"), line=rgb("693D3A"), radius=0.1)
 text(s, 7.95, 2.29, 2.2, 0.5, [{"text": "REJECT", "size": 25, "bold": True, "font": "Cambria", "color": CORAL}])
-text(s, 7.95, 2.82, 4.15, 0.55, [{"text": "Critical issue seeded on a feature branch — never on master.", "size": 12.5, "color": rgb("E0C4C1"), "line_spacing": 1.05}])
+text(s, 7.95, 2.82, 4.15, 0.55, [{"text": "Critical issue seeded on a feature branch, never on master.", "size": 12.5, "color": rgb("E0C4C1"), "line_spacing": 1.05}])
 text(s, 7.72, 3.60, 1.55, 0.3, [{"text": "fix + re-review", "size": 10.5, "color": DARK_MUTED, "align": PP_ALIGN.RIGHT}], align=PP_ALIGN.RIGHT)
 box(s, 9.85, 3.54, 0.30, 0.42, MINT, kind=MSO_SHAPE.DOWN_ARROW)
 box(s, 7.72, 4.05, 4.60, 1.34, rgb("123C36"), line=rgb("245F55"), radius=0.1)
@@ -241,15 +241,15 @@ text(s, 7.95, 4.16, 2.2, 0.5, [{"text": "ACCEPT", "size": 25, "bold": True, "fon
 text(s, 7.95, 4.69, 4.15, 0.55, [{"text": "Clean re-review at final head; advisories do not block.", "size": 12.5, "color": rgb("BFE2D8"), "line_spacing": 1.05}])
 text(s, 7.72, 5.62, 4.60, 0.7, [{"text": "Verdict posted to the PR and the board. A rejected card stays in Changes Requested until fixed.", "size": 12, "color": DARK_MUTED, "line_spacing": 1.08}])
 footer(s, 6, dark=True)
-note(s, "4:40-6:20  This is the part I added explicitly. A read-only judge runs on every PR: Cloudflare's security-audit diff review plus edge-case review. Policy is thresholded: only Critical/Major block; Medium and Low findings become advisory follow-ups. On PR #1 a critical issue was deliberately seeded on a feature branch (never on master); the judge rejected it, the card moved to Changes Requested, the fix was made and re-reviewed, and the final verdict was ACCEPT before human merge. Post-merge, a REJECT would open an auto-revert PR and block deployment. Fail-closed behaviour matters.")
+note(s, "4:40-6:20  This is the part I added on top of the demo. A read-only judge runs on every PR: Cloudflare's security-audit diff review plus edge-case review. Only Critical/High findings block; Medium and Low become advisory follow-ups. On PR #1 a critical issue was deliberately seeded on a feature branch (never on master). The judge rejected it, the card moved to Changes Requested, we fixed it and re-reviewed, and the final verdict was ACCEPT before human merge. After merge, a REJECT opens an auto-revert PR and blocks deployment. That fail-closed behaviour matters.")
 
 # ---------------- Slide 7 — Scale + portability ----------------
 s = prs.slides.add_slide(BLANK); bg(s, LIGHT)
-header(s, "SCALE + PORTABILITY", "Built to scale, designed to move", "Presentation-only: the demo runs locally — this is how it evolves.")
+header(s, "SCALE + PORTABILITY", "Scaling out and staying portable", "For discussion: the demo runs locally, and this is how it would evolve.")
 cols = [
     ("1", "Scale out", ["Stateless API replicas behind a load balancer", "Redis cache + async queue and workers", "Postgres read replicas and connection pooling"]),
     ("2", "Resilience", ["Multi-AZ deployment, regional DR", "Explicit RTO / RPO", "Tested backups and restore"]),
-    ("3", "Portable & heterogeneous", ["Azure · AWS · GCP — same core", "Private cloud, VMs, Kubernetes", "Identity and secrets stay external"]),
+    ("3", "Portable & heterogeneous", ["Azure · AWS · GCP, same core", "Private cloud, VMs, Kubernetes", "Identity and secrets stay external"]),
 ]
 cw, cgap = 3.85, 0.19
 for i, (num, h1, items) in enumerate(cols):
@@ -266,7 +266,7 @@ box(s, 0.7, 5.44, 11.93, 0.80, PALE_TEAL, radius=0.1)
 text(s, 0.96, 5.64, 11.4, 0.4, [{"text": "Run it well: observability  ·  policy-as-code  ·  cost guardrails  ·  day-2 operations", "size": 14.5, "bold": True, "color": TEAL_DARK}])
 text(s, 0.7, 6.47, 11.9, 0.3, [{"text": "Keep the stateless tier ephemeral; push state to resilient managed services.", "size": 13, "color": MUTED, "italic": True}])
 footer(s, 7)
-note(s, "6:20-8:45  This is presentation-only; the demo stays on local Docker. Scale: stateless API replicas behind a load balancer; Redis cache for hot reads; async queue and workers for slow work; Postgres read replicas/connection pooling. Resilience: multi-AZ, regional DR, explicit RTO/RPO, tested backups and restore, health checks and rolling/canary releases. Portability: containers + PostgreSQL anchor the core across Azure Container Apps/AKS, AWS ECS/EKS and GCP Cloud Run/GKE; in a heterogeneous estate add private cloud, VMs/hypervisors and Kubernetes with consistent packaging, identity, secrets and policy. Day-2: observability (logs/metrics/traces, SLOs), policy-as-code, least privilege, cost guardrails, patch/capacity/DR drills. Trade-off: managed speed vs portability — decide per workload.")
+note(s, "6:20-8:45  This is for discussion only; the demo stays on local Docker. Scale: stateless API replicas behind a load balancer; Redis cache for hot reads; async queue and workers for slow work; Postgres read replicas/connection pooling. Resilience: multi-AZ, regional DR, explicit RTO/RPO, tested backups and restore, health checks and rolling/canary releases. Portability: containers + PostgreSQL anchor the core across Azure Container Apps/AKS, AWS ECS/EKS and GCP Cloud Run/GKE; in a heterogeneous estate add private cloud, VMs/hypervisors and Kubernetes with consistent packaging, identity, secrets and policy. Day-2: observability (logs/metrics/traces, SLOs), policy-as-code, least privilege, cost guardrails, patch/capacity/DR drills. Trade-off: managed speed vs portability; decide per workload.")
 
 # ---------------- Slide 8 — Takeaways (dark) ----------------
 s = prs.slides.add_slide(BLANK); bg(s, DARK)
@@ -285,11 +285,11 @@ for num, h1, body in take:
     ty += 1.48
 box(s, 7.65, 1.55, 5.0, 4.90, DARK2, radius=0.06)
 text(s, 7.95, 1.68, 1.0, 0.6, [{"text": "“", "size": 48, "font": "Cambria", "bold": True, "color": MINT}])
-text(s, 8.00, 2.45, 4.35, 1.9, [{"text": "A simple app.\nA real agentic workflow.\nTrusted by design.", "size": 25, "font": "Cambria", "bold": True, "color": WHITE, "line_spacing": 1.08}])
+text(s, 8.00, 2.45, 4.35, 1.9, [{"text": "A simple app.\nA real agentic workflow.\nA judge gate that earns trust.", "size": 25, "font": "Cambria", "bold": True, "color": WHITE, "line_spacing": 1.08}])
 text(s, 8.00, 4.75, 4.3, 0.8, [{"text": "Architecture stays portable; agents stay bounded; humans keep the keys.", "size": 14, "color": DARK_MUTED, "line_spacing": 1.08}])
 text(s, 8.00, 5.80, 4.2, 0.3, [{"text": "Muzammil Iftikhar  ·  Systems Limited", "size": 11, "color": MINT}])
 footer(s, 8, dark=True)
-note(s, "8:45-9:45  Close with three takeaways: context beats prompts; visibility earns autonomy; automate the safe parts. Then the line: architecture stays portable, agents stay bounded, humans keep the keys. If asked about limits, say honestly: local Docker only; Redis, queue, HA and OpenTelemetry are scaling narrative; minor code-level advisories are tracked as follow-ups; the CI judge is gated behind repository variables/secrets in this demo; dev secrets are local-only. Repo/PR: github.com/muzammil-iftikhar/interview-assessment (PR #1). Live: localhost:8000, kanban localhost:6420.")
+note(s, "8:45-9:45  Close with three takeaways: context beats prompts; visibility earns autonomy; automate the safe parts. Then the line: architecture stays portable, agents stay bounded, humans keep the keys. If asked about limits, say honestly: local Docker only; Redis, queue, HA and OpenTelemetry are narrative only, not built; minor code-level advisories are tracked as follow-ups; the CI judge is gated behind repository variables/secrets in this demo; dev secrets are local-only. Repo/PR: github.com/muzammil-iftikhar/interview-assessment (PR #1). Live: localhost:8000, kanban localhost:6420.")
 
 prs.save(OUT)
 print("saved", OUT, "slides:", len(prs.slides))

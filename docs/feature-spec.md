@@ -1,4 +1,4 @@
-# Feature Spec: Item Tags and Tag Filter — V1
+# Feature Spec: Item Tags and Tag Filter (V1)
 
 Status: Proposed (awaiting review). References ADR `docs/adr/0001-item-tags-and-filter.md`.
 
@@ -21,7 +21,7 @@ agents. Adding tags to items and filtering items by tag exercises that slice end
 
 ## Current Code Facts (verified)
 - Routes live in `backend/app/api/routes/items.py`, prefix `/items`, mounted under `settings.API_V1_STR` = `/api/v1`.
-- Update endpoint is **`PUT /api/v1/items/{id}`** with `ItemUpdate` and `model_dump(exclude_unset=True)` — there is no PATCH route.
+- Update endpoint is **`PUT /api/v1/items/{id}`** with `ItemUpdate` and `model_dump(exclude_unset=True)`. There is no PATCH route.
 - Models in `backend/app/models.py`: `ItemBase`, `ItemCreate`, `ItemUpdate`, `Item`, `ItemPublic`, `ItemsPublic`.
 - Alembic head is `fe56fa70289e` (`add_created_at_to_user_and_item`).
 

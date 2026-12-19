@@ -5,7 +5,7 @@ Short, plain answers for the likely SA-panel questions. Point to evidence where 
 ## Product & strategy
 
 **Q: What does the app do, and why this repo?**
-A: It is a deliberately simple multi-user item/task tracker: log in, create/edit/delete items with title, description and tags, filter by tag. React UI + FastAPI API + PostgreSQL in Docker. I used the official FastAPI full-stack template so auth, migrations, generated API client and tests were already solved — the demo is a realistic vertical slice used to show the agentic delivery lifecycle and architecture reasoning in a 2-day exercise. The same approach maps to enterprise workloads.
+A: It is a deliberately simple multi-user item/task tracker: log in, create/edit/delete items with title, description and tags, filter by tag. React UI + FastAPI API + PostgreSQL in Docker. I used the official FastAPI full-stack template so auth, migrations, generated API client and tests were already solved. The demo is a realistic vertical slice used to show the agentic delivery lifecycle and architecture reasoning in a 2-day exercise. The same approach maps to enterprise workloads.
 
 **Q: Why tags stored the way they are (single column vs join table)?**
 A: The ADR chose the simplest shape that fits the only query (exact single-tag filter) and keeps one migration with no new dependency. Trade-off: no dedicated index yet → slower at volume; the ADR records adding an index when filter volume grows. A join table is the migration path if multi-tag or tag analytics become requirements.
@@ -39,10 +39,10 @@ A: Agents may edit code/tests/docs and run local Docker in the sandbox; the boar
 A: JWT auth with hashed passwords; owner/superuser scoping; parameterized queries only; secrets never committed. Judge pipeline runs on the PR event (not privileged fork execution), pins judge scripts from the base branch, gives reviewers read-only access with only a model key, and keeps PR-comment and revert jobs separated with least privilege. CI actions are pinned and scanned.
 
 **Q: How was the seeded bug controlled?**
-A: It exists only on the feature branch as a demo fixture — a raw query string built from user input. The judge caught it pre-merge: REJECT with a critical security finding and a PR comment; the card moved to Changes Requested. The fix parameterized the query and added regression tests; re-review returned ACCEPT; a human merged; the card went Done. Master never had the bug; if something similar ever landed, the post-merge audit opens a revert PR, never a force-push.
+A: It exists only on the feature branch as a demo fixture: a raw query string built from user input. The judge caught it pre-merge: REJECT with a critical security finding and a PR comment; the card moved to Changes Requested. The fix parameterized the query and added regression tests; re-review returned ACCEPT; a human merged; the card went Done. Master never had the bug; if something similar ever landed, the post-merge audit opens a revert PR, never a force-push.
 
 **Q: Why an LLM judge instead of just a linter or scanner?**
-A: Complementary: deterministic tests/CI and static scanners remain in place. The judge adds contextual diff review and edge-case reasoning — authz/IDOR, migration compatibility, API contract, concurrency, performance — plus a fail-closed gate. It does not replace tests or human review.
+A: Complementary: deterministic tests/CI and static scanners remain in place. The judge adds contextual diff review and edge-case reasoning (authz/IDOR, migration compatibility, API contract, concurrency, performance) plus a fail-closed gate. It does not replace tests or human review.
 
 **Q: Why not let the judge auto-merge on ACCEPT?**
 A: Keeping merge human preserves accountability for changes reaching master. The judge is read-only and fail-closed; the post-merge audit plus revert PR covers mistakes that slip through.
@@ -53,7 +53,7 @@ A: Keeping merge human preserves accountability for changes reaching master. The
 A: Stateless API tier scales horizontally behind a load balancer across AZs (no sticky sessions); stateful tier is Postgres with primary + read replicas and connection pooling, Redis for caching/rate limiting/sessions, a queue + workers for email and exports, and object storage for files. Add the deferred tag index when filter volume warrants it. Deploy across ≥2 AZs, standby replication, and a DR region; agree RTO/RPO with the business, use PITR backups and restore drills.
 
 **Q: How portable is it across cloud and heterogeneous infrastructure?**
-A: The app is containerized with standard open-source components, so it maps cleanly: AWS (ALB/WAF, EKS/ECS, RDS/Aurora, ElastiCache, SQS/SNS, S3), Azure (Front Door/App Gateway, AKS/App Service, Azure Database for PostgreSQL, Azure Cache for Redis, Service Bus, Blob), GCP (Cloud Load Balancing/Cloud Armor, GKE/Cloud Run, Cloud SQL/AlloyDB, Memorystore, Pub/Sub, GCS). For heterogeneous estates — cloud K8s, on-prem K8s, VMs, private data centers, VMware/KVM — standardize on OCI images, Helm/Kustomize, Terraform and GitOps. Identity via OIDC/SSO and workload identity; secrets in Vault/KMS/Key Vault/Secret Manager.
+A: The app is containerized with standard open-source components, so it maps cleanly: AWS (ALB/WAF, EKS/ECS, RDS/Aurora, ElastiCache, SQS/SNS, S3), Azure (Front Door/App Gateway, AKS/App Service, Azure Database for PostgreSQL, Azure Cache for Redis, Service Bus, Blob), GCP (Cloud Load Balancing/Cloud Armor, GKE/Cloud Run, Cloud SQL/AlloyDB, Memorystore, Pub/Sub, GCS). For heterogeneous estates (cloud K8s, on-prem K8s, VMs, private data centers, VMware/KVM), standardize on OCI images, Helm/Kustomize, Terraform and GitOps. Identity via OIDC/SSO and workload identity; secrets in Vault/KMS/Key Vault/Secret Manager.
 
 **Q: How do you operate it on day-2?**
 A: OpenTelemetry traces/metrics/logs into Prometheus/Grafana and log search, RED/USE dashboards, SLOs and error budgets, symptom-based alerts, audit logs and synthetic checks. Policy via OPA/Kyverno, signed images + SBOM, least-privilege IAM, dependency scanning. Cost via right-sizing, autoscaling, spot for workers, storage lifecycle and budget alerts. Day-2: runbooks, on-call, backup/restore and DR game-days, patching, expand/contract migration playbook, postmortems.
@@ -67,10 +67,10 @@ A: Org-wide reusable workflow, findings surfaced in code scanning, risk-tiered g
 ## Limitations & honest gaps
 
 **Q: What is not production-ready here?**
-A: Local Docker Compose sandbox only — no cloud deployment executed. Redis, queues/workers, read replicas, HA/DR and hyperscaler/heterogeneous infra are design narrative, not implemented in code. The CI judge needs a model key and is enabled by policy; in this exercise it ran locally with the same pipeline. Exact single-tag, case-sensitive filtering only; no tag management. Some follow-up cards remain in Backlog.
+A: Local Docker Compose sandbox only: no cloud deployment executed. Redis, queues/workers, read replicas, HA/DR and hyperscaler/heterogeneous infra are design narrative, not implemented in code. The CI judge needs a model key and is enabled by policy; in this exercise it ran locally with the same pipeline. Exact single-tag, case-sensitive filtering only; no tag management. Some follow-up cards remain in Backlog.
 
 **Q: Are you hiding weaknesses?**
-A: No. The vulnerable commit stays in feature-branch history as the demo fixture, but master contains the fix. Minor advisories (Medium/Low) are reported but non-blocking by policy and tracked in the PR/repo as normal follow-up items — tightening the policy would make them blocking. Base-branch script pinning limits but does not eliminate prompt-injection/supply-chain risk; human merge approval remains the backstop.
+A: No. The vulnerable commit stays in feature-branch history as the demo fixture, but master contains the fix. Minor advisories (Medium/Low) are reported but non-blocking by policy and tracked in the PR/repo as normal follow-up items; tightening the policy would make them blocking. Base-branch script pinning limits but does not eliminate prompt-injection/supply-chain risk; human merge approval remains the backstop.
 
 **Q: If asked for code-level detail?**
 A: Keep it brief and factual: the details are tracked in the PR and repo as ordinary follow-up items; only expand if specifically asked. The talk intentionally stays at workflow and architecture level.

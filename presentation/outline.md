@@ -5,24 +5,24 @@ Run of show: 0–2 min problem framing/strategy · 2–7 min working flow descri
 ## What the app is / 30-second answer
 
 **The pitch (say this first):**
-> "This is a deliberately simple multi-user item/task tracker — you log in, create, edit, and delete items with a title, description and tags, and filter by tag. The UI is React, the API is FastAPI, the database is PostgreSQL, all in Docker. The point is not product complexity: it is a vehicle to demonstrate the agentic delivery lifecycle and architecture reasoning in a 2-day exercise. The same approach maps directly to enterprise workloads."
+> "This is a deliberately simple multi-user item/task tracker: you log in, create, edit, and delete items with a title, description and tags, and filter by tag. The UI is React, the API is FastAPI, the database is PostgreSQL, all in Docker. The app is simple on purpose: it gives us a real codebase to demonstrate the agentic delivery lifecycle and architecture reasoning in a 2-day exercise. The same approach maps directly to enterprise workloads."
 
 - What it does: login; create/edit/delete items with title, description, tags; filter by tag.
 - Stack: React SPA + FastAPI API + PostgreSQL, running in Docker Compose.
-- Why this app: shipping tags + filter end to end exercises schema, migration, API contract, UI, tests, CI and review — without product clutter hiding the workflow.
+- Why this app: shipping tags + filter end to end exercises schema, migration, API contract, UI, tests, CI and review without product clutter hiding the workflow.
 
 ---
 
 ## 0–2 min — Problem framing + strategy
 
 **0:00–0:30 — What we're demonstrating.** [Slow]
-- Not "look at my feature"; it's "look at how I deliver and defend a change with agents".
+- Frame it as how I deliver and defend a change with agents, not a feature demo.
 - The slice: add tags to items and filter by tag across data, API, UI, tests, CI and review.
 
 **0:30–1:15 — Strategy: spec first, board visible, parallel work.**
 - Spec + ADR written before code: contract, chosen data shape, trade-offs and deliberately deferred work.
 - Backlog.md board: Backlog → In Progress → Review → Judge Running → Changes Requested → Done; one card per task.
-- Three parallel worker agents in isolated git worktrees (backend, frontend, ops) — disjoint ownership, no shared edits; orchestrator owns integration, client regeneration, tests and the board.
+- Three parallel worker agents in isolated git worktrees (backend, frontend, ops) with disjoint ownership and no shared edits; the orchestrator owns integration, client regeneration, tests and the board.
 
 **1:15–2:00 — Agent tooling and context.**
 - Project-local agent-skills versioned in the repo: workflow skills plus Cloudflare security-audit and framework package skills; slash commands run spec → plan → build → test → review → ship.
@@ -34,7 +34,7 @@ Run of show: 0–2 min problem framing/strategy · 2–7 min working flow descri
 ## 2–7 min — Working flow + evidence
 
 **2:00–2:45 — Architecture of the demo.** [Show architecture.md (a)]
-- Browser → Traefik → FastAPI container (serves React SPA + API) → PostgreSQL; support services Mailpit, Adminer and a Playwright test container — all local Docker Compose.
+- Browser → Traefik → FastAPI container (serves React SPA + API) → PostgreSQL; support services Mailpit, Adminer and a Playwright test container, all local Docker Compose.
 - Deliberate simplicity: one deployable app + one database, so attention stays on the delivery flow, not infra plumbing.
 - Built on the official FastAPI full-stack template: auth, migrations, generated API client and tests already solved, giving a realistic vertical slice instead of boilerplate.
 
@@ -49,8 +49,8 @@ Run of show: 0–2 min problem framing/strategy · 2–7 min working flow descri
 - Test-environment issue found upstream was fixed as part of the ops card (issue #2491).
 
 **4:45–6:15 — The judge gate: REJECT → fix → ACCEPT.** [Show PR #1 + board cards]
-- Policy: every PR to master triggers a read-only judge — security diff review using the Cloudflare security-audit skill, plus edge-case review (correctness, API/DB migration compatibility, authz/IDOR, tests, concurrency, performance).
-- Blocking on Critical/High; Medium/Low are advisory — reported, non-blocking. Fails closed if the review is missing/malformed or the diff is too large to review completely.
+- Policy: every PR to master triggers a read-only judge that runs a security diff review with the Cloudflare security-audit skill and an edge-case review (correctness, API/DB migration compatibility, authz/IDOR, tests, concurrency, performance).
+- Critical/High findings block; Medium/Low are reported as advisory and do not block. The gate fails closed if the review is missing or malformed, or the diff is too large to review completely.
 - Live story: the feature branch contained a deliberately seeded critical SQL injection bug. Judge returned **REJECT** pre-merge with a PR comment and the card moved to Changes Requested.
 - Fix: parameterized query + regression tests; re-review returned **ACCEPT** with advisories only; human merged; card Done. The bug never touched master.
 - Post-merge safety net: incremental audit on push to master; a blocking finding opens a revert PR, never a force-push.
@@ -58,7 +58,7 @@ Run of show: 0–2 min problem framing/strategy · 2–7 min working flow descri
 **6:15–7:00 — Reproducible + auditable.**
 - Every stage leaves a trail: spec/ADR, board cards/comments, commits, PR review comment with both gate reports, CI checks.
 - The same gate runs locally with the same packet → judge → gate pipeline, so developers get feedback before pushing.
-- Policy, judge workflow and skills live in the repo — the workflow itself is reviewable and improvable.
+- Policy, judge workflow and skills live in the repo, so the workflow itself is reviewable and improvable.
 
 ---
 
@@ -76,9 +76,9 @@ Run of show: 0–2 min problem framing/strategy · 2–7 min working flow descri
 **7:45–8:30 — Resilience, portability, heterogeneous infra.**
 - AZ/region: ≥2 AZs, standby replication, DR region with async replication; agree RTO/RPO with the business (e.g. RPO minutes, RTO ~1h), PITR backups, restore drills.
 - Portability mapping: AWS ALB/WAF + EKS/ECS + RDS/Aurora + ElastiCache + SQS/SNS + S3; Azure Front Door/App Gateway + AKS/App Service + Azure Database for PostgreSQL + Azure Cache for Redis + Service Bus + Blob; GCP Cloud Load Balancing/Cloud Armor + GKE/Cloud Run + Cloud SQL/AlloyDB + Memorystore + Pub/Sub + GCS.
-- Heterogeneous: Kubernetes (cloud or on-prem), VMs, private data centers, VMware/KVM — standardize on OCI images, Helm/Kustomize, Terraform IaC, GitOps; keep ingress/service mesh abstracted.
+- Heterogeneous: Kubernetes (cloud or on-prem), VMs, private data centers, VMware/KVM; standardize on OCI images, Helm/Kustomize, Terraform IaC and GitOps, and keep ingress/service mesh abstracted.
 - Data/integration: outbox + CDC, idempotent consumers, schema registry, reconciliation; replication-lag and consistency-vs-latency trade-offs.
-- Identity/secrets: OIDC/SSO, workload identity/SPIFFE, secrets in Vault/KMS/Key Vault/Secret Manager — never in the repo.
+- Identity/secrets: OIDC/SSO, workload identity/SPIFFE, secrets in Vault/KMS/Key Vault/Secret Manager, never in the repo.
 
 **8:30–9:15 — Operational model + day-2.**
 - Observability: OpenTelemetry traces/metrics/logs → Prometheus/Grafana + log search (or cloud equivalents); RED/USE dashboards, SLOs + error budgets, symptom-based alerts, audit logs, synthetic checks.
@@ -100,7 +100,7 @@ Run of show: 0–2 min problem framing/strategy · 2–7 min working flow descri
 
 ## Evidence quick reference
 
-- App: multi-user item/task tracker — login, CRUD items with tags, filter by tag; React + FastAPI + PostgreSQL in Docker.
+- App: multi-user item/task tracker; login, CRUD items with tags, filter by tag; React + FastAPI + PostgreSQL in Docker.
 - Repo: https://github.com/muzammil-iftikhar/interview-assessment · PR #1: https://github.com/muzammil-iftikhar/interview-assessment/pull/1
 - Docs in repo: feature spec, ADR-0001 (tags), judge policy, project agent guide.
 - Evidence: 73 backend tests passing (93% coverage), Playwright e2e green, CI checks green, judge REJECT (seeded critical bug) → fix → ACCEPT, human merge, card Done.

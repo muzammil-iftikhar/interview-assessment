@@ -9,7 +9,7 @@ Proposed
 ## Context
 Items need a small list of string tags with exact-match filtering
 (`GET /api/v1/items/?tag=...`). The backend uses FastAPI + SQLModel (SQLAlchemy) on PostgreSQL,
-with Alembic migrations. Existing rows must remain valid after the schema change, and the change
+with Alembic migrations. Existing rows must remain valid after the schema change, which
 should keep the template's typed model style and avoid new dependencies.
 
 ## Decision
