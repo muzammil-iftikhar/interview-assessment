@@ -134,7 +134,7 @@ test.describe("Items management", () => {
         await page.getByLabel("Title").fill(title)
         await page.getByLabel("Tags").fill(tag)
         await page.getByRole("button", { name: "Save" }).click()
-        await expect(page.getByText("Item created successfully")).toBeVisible()
+        await expect(page.getByText("Item created successfully").first()).toBeVisible()
         await expect(page.getByRole("dialog")).not.toBeVisible()
       }
 
