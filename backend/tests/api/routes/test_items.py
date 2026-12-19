@@ -426,6 +426,60 @@ def test_read_items_filter_paginates_and_counts(
     assert first_ids | second_ids == matching_ids
 
 
+def test_read_items_filter_by_tag_sql_injection_payloads(
+    client: TestClient,
+    normal_user_token_headers: dict[str, str],
+    db: Session,
+) -> None:
+    valid_tag = f"valid-{uuid.uuid4().hex}"
+    own_item = _create_item(client, normal_user_token_headers, tags=[valid_tag])
+
+    other_user = create_random_user(db)
+    other_item = crud.create_item(
+        session=db,
+        item_in=ItemCreate(
+            title=random_lower_string(), description="other owner", tags=[valid_tag]
+        ),
+        owner_id=other_user.id,
+    )
+    for payload in ("x' OR '1'='1", "x' OR 1=1 --"):
+        response = client.get(
+            f"{settings.API_V1_STR}/items/",
+            headers=normal_user_token_headers,
+            params={"tag": payload},
+        )
+        assert response.status_code == 200
+        assert response.json() == {"data": [], "count": 0}
+
+    response = client.get(
+        f"{settings.API_V1_STR}/items/",
+        headers=normal_user_token_headers,
+        params={"tag": valid_tag},
+    )
+    assert response.status_code == 200
+    content = response.json()
+    assert content["count"] == 1
+    assert [item["id"] for item in content["data"]] == [own_item["id"]]
+    assert str(other_item.id) not in [item["id"] for item in content["data"]]
+
+
+def test_read_items_filter_by_tag_matches_literal_metacharacters(
+    client: TestClient, normal_user_token_headers: dict[str, str]
+) -> None:
+    payload = "x' OR '1'='1"
+    item = _create_item(client, normal_user_token_headers, tags=[payload])
+
+    response = client.get(
+        f"{settings.API_V1_STR}/items/",
+        headers=normal_user_token_headers,
+        params={"tag": payload},
+    )
+    assert response.status_code == 200
+    content = response.json()
+    assert content["count"] == 1
+    assert [i["id"] for i in content["data"]] == [item["id"]]
+
+
 def test_read_items_filter_respects_owner_scoping(
     client: TestClient,
     normal_user_token_headers: dict[str, str],
