@@ -18,14 +18,17 @@ date: "Monday, 21 December 2026"
 
 # The agentic engineering process
 
-- **Context and spec:** repo instructions, ADR and feature spec, installed skills and board cards set the rules.
-- **Plan on the board:** work is split into visible cards with clear acceptance criteria.
-- **Parallel subagents:** three tasks run in separate git worktrees: backend, frontend and ops.
-- **Review and merge:** CI and a read-only judge review the change; a human approves the merge.
-- **Demoed live:** Backlog.md kanban, scout/researcher/worker subagents, worktrees and MCP tool calls.
+The repo wires the addyosmani agent-skills loop as pi slash commands in `.pi/prompts/`, backed by skills in `.agents/skills/`:
+
+- `/spec`: feature spec and ADR written before code.
+- `/plan`: board cards with acceptance criteria, dependencies and ownership.
+- `/build`: incremental implementation; three parallel subagent tasks in separate worktrees.
+- `/test`: TDD, backend tests, Playwright end-to-end checks and the coverage gate.
+- `/review`: five-axis code review plus CI and the read-only judge gate.
+- `/ship`: local Docker Compose deploy, smoke check and human-approved merge.
 
 ::: notes
-(60 sec) This is the process the demo shows. Start with context: repo instructions, the ADR and feature spec, installed skills and cards on the board. Split the work into cards with acceptance criteria. Run three subagent tasks in parallel in separate worktrees (backend, frontend, ops/CI), with the orchestrator integrating and validating. Finish with CI, a read-only judge and a human approving the merge. Tools shown in the demo: pi, Backlog.md kanban, scout/researcher/worker subagents, git worktrees, and MCP tools.
+(60 sec) This is the agent-skills loop we will show in the demo: /spec, /plan, /build, /test, /review, /ship. Point each step at its artifact: /spec is the feature spec and ADR; /plan is the Backlog.md board with acceptance criteria; /build is the three parallel worktree tasks and subagent runs; /test is the 73 backend tests, 93% coverage, Playwright shards and CI; /review is the 5-axis review plus the read-only judge gate; /ship is the local Docker Compose deploy, smoke check and human-approved merge. The prompt commands are in .pi/prompts/ and the matching skills in .agents/skills/.
 :::
 
 # Architecture

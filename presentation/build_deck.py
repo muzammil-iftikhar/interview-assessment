@@ -155,25 +155,28 @@ note(s, "0:30-1:20  Cover the app itself: it is a multi-user item tracker. Users
 
 # ---------------- Slide 3 — Agentic engineering process ----------------
 s = prs.slides.add_slide(BLANK); bg(s, LIGHT)
-header(s, "WHAT WE WILL DEMO", "The agentic engineering process", "From spec to a human-approved merge, with each step visible.")
-cards = [
-    ("1", "Context & spec", "AGENTS.md, an ADR and feature spec, skills and board cards set the rules."),
-    ("2", "Plan on the board", "Work is split into cards with clear acceptance criteria."),
-    ("3", "Parallel subagents", "Three tasks run in separate git worktrees: backend, frontend and ops."),
-    ("4", "Review & merge", "CI and a read-only judge review; a human approves the merge."),
+header(s, "WHAT WE WILL DEMO", "The agentic engineering process", "The agent-skills loop: /spec → /plan → /build → /test → /review → /ship.")
+steps = [
+    ("1", "/spec", "Spec + ADR", "Scope, contract and trade-offs written before code."),
+    ("2", "/plan", "Tasks + criteria", "Board cards with acceptance criteria and dependencies."),
+    ("3", "/build", "Incremental build", "Small slices; parallel subagents in worktrees."),
+    ("4", "/test", "Automated tests", "Unit, API and Playwright e2e; coverage gate."),
+    ("5", "/review", "Code + judge review", "5-axis review, CI and read-only security judge."),
+    ("6", "/ship", "Ship + smoke test", "Docker Compose deploy and local smoke; human merge."),
 ]
-cw, gap = 2.85, 0.24
-for i, (num, h1, body) in enumerate(cards):
+cw, gap = 1.855, 0.16
+for i, (num, cmd, h1, body) in enumerate(steps):
     x = 0.7 + i * (cw + gap)
-    box(s, x, 1.86, cw, 2.92, WHITE, line=BORDER, radius=0.06)
-    circle(s, x + 0.26, 2.12, 0.52, PALE_TEAL, text=num, text_color=TEAL_DARK, size=14)
-    text(s, x + 0.26, 2.88, cw - 0.5, 0.34, [{"text": h1, "size": 17, "bold": True, "color": INK}])
-    text(s, x + 0.26, 3.30, cw - 0.5, 1.3, [{"text": body, "size": 14, "color": MUTED, "line_spacing": 1.1}])
-box(s, 0.7, 5.18, 11.93, 1.04, PALE_TEAL, radius=0.1)
-text(s, 0.98, 5.36, 11.4, 0.32, [{"text": "Demoed live: Backlog.md kanban · subagents (scout, researcher, worker) · MCP tool calls", "size": 14, "bold": True, "color": TEAL_DARK}])
-text(s, 0.98, 5.73, 11.4, 0.28, [{"text": "Automation runs inside the sandbox; humans approve merges and production changes.", "size": 12.5, "color": TEAL_DARK}])
+    box(s, x, 1.82, cw, 3.0, WHITE, line=BORDER, radius=0.06)
+    circle(s, x + 0.18, 2.00, 0.40, PALE_TEAL, text=num, text_color=TEAL_DARK, size=11.5)
+    text(s, x + 0.18, 2.48, cw - 0.30, 0.34, [{"text": cmd, "size": 17.5, "bold": True, "font": "Cambria", "color": INK}])
+    text(s, x + 0.18, 2.86, cw - 0.30, 0.30, [{"text": h1, "size": 11.8, "bold": True, "color": TEAL_DARK}])
+    text(s, x + 0.18, 3.18, cw - 0.30, 1.45, [{"text": body, "size": 11.4, "color": MUTED, "line_spacing": 1.08}])
+box(s, 0.7, 5.05, 11.93, 1.10, PALE_TEAL, radius=0.1)
+text(s, 0.96, 5.23, 11.4, 0.30, [{"text": "Slash commands live in .pi/prompts/ · skills in .agents/skills/ · board in backlog/", "size": 13, "bold": True, "color": TEAL_DARK}])
+text(s, 0.96, 5.60, 11.4, 0.30, [{"text": "Demoed live: Backlog.md kanban · subagents (scout, researcher, worker) · worktrees · MCP tool calls", "size": 12.5, "color": TEAL_DARK}])
 footer(s, 3)
-note(s, "1:20-2:20  This is the process the demo shows. Start with context: repo instructions, the ADR and feature spec, installed skills and cards on the board. Split the work into cards with acceptance criteria. Run three subagent tasks in parallel in separate worktrees (backend, frontend, ops/CI), with the orchestrator integrating and validating. Finish with CI, a read-only judge and a human approving the merge. Tools shown in the demo: pi, Backlog.md kanban, scout/researcher/worker subagents, git worktrees, and MCP tools.")
+note(s, "1:20-2:20  This is the agent-skills loop we will show in the demo: /spec, /plan, /build, /test, /review, /ship. Point each step at its artifact: /spec is the feature spec and ADR; /plan is the Backlog.md board with acceptance criteria; /build is the three parallel worktree tasks and subagent runs; /test is the 73 backend tests, 93% coverage, Playwright shards and CI; /review is the 5-axis review plus the read-only judge gate; /ship is the local Docker Compose deploy, smoke check and human-approved merge. The prompt commands are in .pi/prompts/ and the matching skills in .agents/skills/.")
 
 # ---------------- Slide 4 — Architecture image ----------------
 s = prs.slides.add_slide(BLANK); bg(s, LIGHT)

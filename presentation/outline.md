@@ -25,7 +25,7 @@ Run of show: 0–2 min problem framing/strategy · 2–7 min working flow descri
 - Three parallel worker agents in isolated git worktrees (backend, frontend, ops) with disjoint ownership and no shared edits; the orchestrator owns integration, client regeneration, tests and the board.
 
 **1:15–2:00 — Agent tooling and context.**
-- Project-local agent-skills versioned in the repo: workflow skills plus Cloudflare security-audit and framework package skills; slash commands run spec → plan → build → test → review → ship.
+- Project-local agent-skills versioned in the repo: workflow skills plus Cloudflare security-audit and framework package skills; the pi slash commands in `.pi/prompts/` run `/spec → /plan → /build → /test → /review → /ship`.
 - Context layering: project guide (scope, commands, approvals, security), spec/ADR, board cards with acceptance criteria, skills, and facts read from the repo.
 - MCP servers: GitHub (issues/PRs/reviews), Context7 (current library docs), chrome-devtools (browser checks). Read-only scouts for recon; read-only judge for review.
 
