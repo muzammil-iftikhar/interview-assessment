@@ -1,0 +1,12 @@
+{
+  "$schema": "https://pi.dev/schemas/mcp.schema.json",
+  "mcpServers": {
+    "github": {
+      "url": "https://api.githubcopilot.com/mcp/",
+      "headers": {
+        "Authorization": "!echo Bearer $(gh auth token)"
+      },
+      "description": "GitHub repository, pull request, issue, and review tools"
+    }
+  }
+}

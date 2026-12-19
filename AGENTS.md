@@ -1,0 +1,91 @@
+# AGENTS.md
+
+## Project
+
+- Systems Limited Solutions Architect interview demo: item tags + filtering.
+- Fork of `fastapi/full-stack-fastapi-template` (FastAPI + React + PostgreSQL, SQLModel, Alembic, pytest + Playwright, Docker Compose).
+- Git: default branch `master`; single remote `origin` = `github.com:muzammil-iftikhar/interview-assessment`; no `upstream`.
+
+## Feature scope: item tags + filter
+
+- API contract: `Item` has `tags: string[]` (default `[]`); `GET /api/v1/items/?tag=<tag>` filters items by tag while preserving existing owner/superuser scoping and pagination.
+- Frontend: add/edit tags on items, show a tags column, and provide a tag filter.
+- Regenerate the frontend OpenAPI client after backend API changes.
+
+## Commands
+
+Requires Docker + Compose; backend commands run from `backend/` with `uv`; frontend commands run from the root or `frontend/` with `bun`.
+
+### Local dev
+
+```bash
+docker compose up -d db mailpit
+cd backend && uv sync && uv run bash scripts/prestart.sh
+cd backend && uv run fastapi dev                 # http://localhost:8000/docs
+bun install
+bun run dev                                       # http://localhost:5173
+```
+
+### Backend tests and migrations
+
+```bash
+# from backend/
+cd backend && uv run bash scripts/test.sh        # coverage + pytest tests/ (DB required)
+# from repo root, with stack running
+docker compose exec backend bash scripts/tests-start.sh [pytest args]
+# from repo root
+bash scripts/test.sh                             # full isolated compose test run (cleans volumes)
+# from backend/
+cd backend && uv run alembic revision --autogenerate -m "Add tags to item"
+cd backend && uv run alembic upgrade head        # commit generated migration files
+```
+
+### Full stack, frontend, Playwright
+
+```bash
+# from repo root
+docker compose run --rm backend bash scripts/prestart.sh
+docker compose watch                             # http://localhost:8000
+# from frontend/
+cd frontend && bun run build && bun run lint
+# from repo root
+bash scripts/generate-client.sh                  # regenerate OpenAPI client after backend changes
+# Playwright: from repo root, then frontend/
+docker compose run --rm backend bash scripts/prestart.sh
+docker compose up -d --wait backend
+cd frontend && bunx playwright test              # or: bun run test
+cd frontend && bunx playwright test --ui         # or: bun run test:ui
+```
+
+## Agentic workflow
+
+- Project-local skills live in `.agents/skills/`: 26 addyosmani agent-skills plus Cloudflare `security-audit`, `library-skills`, and symlinked package skills (`fastapi`, `sqlmodel`).
+- Slash commands live in `.pi/prompts/`: `/spec`, `/plan`, `/build`, `/test`, `/review`, `/ship`, `/code-simplify`, `/constraints`, `/a11y`, `/webperf`.
+- Use the skilled workflow: spec -> plan -> build -> test -> review -> ship.
+
+## Backlog.md board
+
+- v2 CLI; data lives in `backlog/`. Columns: `Backlog`, `In Progress`, `Review`, `Judge Running`, `Changes Requested`, `Done`.
+- `backlog agent-instructions` — start here for Backlog work; `backlog <command> --help` — options; record changes via CLI only.
+- Multi-session rule: multiple `pi` sessions in tmux tabs + git worktrees. The consolidated board lives in the main checkout's `backlog/`; all sessions update it from the main checkout path.
+- Workers in worktrees never edit `backlog/`; one card per task; orchestrator owns merges.
+
+## Judge gate policy
+
+- On every PR to `master`, a read-only judge agent runs Cloudflare `security-audit` diff-review plus edge-case review (correctness, API/DB migration compatibility, authz/IDOR, tests, concurrency, performance).
+- Security gate uses `--fail-on high` (skill values: `critical`, `high`, `medium`, `low`, `never`; default `high`). Blocking: Critical/High; Medium/Low/Info are advisory only.
+- Correctness review blocks only security, data loss, broken API contract, or failing tests.
+- Verdict `ACCEPT`/`REJECT` is posted as a PR comment and a backlog card comment. `REJECT` moves the card to `Changes Requested` and blocks merge; `ACCEPT` is required to merge.
+- Post-merge push to `master` runs an incremental audit and opens a revert PR on `REJECT`.
+- The deliberate seeded SQLi demo lives only on a feature branch, never on `master`.
+
+## Autonomy and approvals
+
+- Agent may edit code/tests/docs and run local Docker commands in the sandbox.
+- Human approval is required to merge to `master` (after an `ACCEPT` verdict), delete data, or touch non-sandbox environments.
+- Never commit secrets.
+
+## Security and MCP
+
+- `.pi/mcp.json` configures the remote GitHub MCP server with header `Authorization: !echo Bearer $(gh auth token)`.
+- Project trust is required to load `.pi/` and `.agents/skills`.
