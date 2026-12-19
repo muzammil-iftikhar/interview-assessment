@@ -2,7 +2,6 @@ import uuid
 from typing import Any
 
 from fastapi import APIRouter, HTTPException
-from sqlalchemy import literal
 from sqlmodel import col, func, select
 
 from app.api.deps import CurrentUser, SessionDep
@@ -27,7 +26,7 @@ def read_items(
     count_statement = select(func.count()).select_from(Item)
     statement = select(Item)
     if normalized_tag:
-        tag_filter = col(Item.tags).any(literal(normalized_tag))
+        tag_filter = col(Item.tags).contains([normalized_tag])
         count_statement = count_statement.where(tag_filter)
         statement = statement.where(tag_filter)
     if not current_user.is_superuser:

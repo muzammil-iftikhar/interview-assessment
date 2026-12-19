@@ -277,7 +277,7 @@ jobs:
   revert:
     name: Open revert PR
     needs: review
-    if: vars.JUDGE_ENABLED == 'true' && github.event_name == 'push' && needs.review.outputs.verdict == 'REJECT' && (needs.review.outputs.security_status == '1' || needs.review.outputs.edge_status == '1')
+    if: vars.JUDGE_ENABLED == 'true' && always() && github.event_name == 'push' && needs.review.outputs.verdict == 'REJECT' && (needs.review.outputs.security_status == '1' || needs.review.outputs.edge_status == '1')
     runs-on: ubuntu-latest
     timeout-minutes: 10
     permissions:
