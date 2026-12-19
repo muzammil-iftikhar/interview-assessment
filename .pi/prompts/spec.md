@@ -1,9 +1,12 @@
 ---
 description: Start spec-driven development — write a structured specification before writing code
 disable-model-invocation: true
+argument-hint: "<feature request>"
 ---
 
 Invoke the agent-skills:spec-driven-development skill.
+
+**User request:** $ARGUMENTS
 
 First check whether SPEC.md already exists in the project root — that decides which flow applies.
 
