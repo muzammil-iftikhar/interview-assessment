@@ -10,7 +10,7 @@
   - API docs: http://localhost/docs
   - Login: admin@example.com / changethis (local dev only)
   - Seeded item: "Interview demo item" with tags ["demo", "fastapi"]
-  - Mailpit: http://localhost:8025, Traefik dashboard: http://localhost:8090
+  - Traefik dashboard: http://localhost:8090
 - Board: Backlog.md v2, 6 columns (Backlog, In Progress, Review, Judge Running, Changes Requested, Done). All cards Done except IA-14 (In Progress: backup recording pending) and IA-15 (Backlog: rehearsal).
 - MCP: project .pi/mcp.json GitHub remote (47 tools); Context7 + chrome-devtools + chrome-devtools-live configured globally. Project trusted in ~/.pi/agent/trust.json. Verify from repo: pi mcp list.
 
@@ -22,7 +22,7 @@
 ```bash
 cd ~/personal/interview/interview-assessment
 docker compose ps                                   # all healthy
-docker compose up -d --wait db mailpit backend proxy   # if stopped
+docker compose up -d --wait db backend proxy   # if stopped
 curl -sS http://localhost/api/v1/utils/health-check/ # -> true
 backlog browser                                     # live kanban board (default http://localhost:6420)
 backlog task list --plain                           # CLI board state

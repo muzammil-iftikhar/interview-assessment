@@ -23,7 +23,6 @@
 - 🔑 JWT (JSON Web Token) authentication.
 - 📫 Email-based password recovery.
 - ✉️ [React Email](https://react.email) for email templates.
-- 📬 [Mailpit](https://mailpit.axllent.org) for local email testing during development.
 - ✅ Tests with [Pytest](https://pytest.org).
 - 🏭 CI (continuous integration) and CD (continuous deployment) based on GitHub Actions.
 
@@ -46,10 +45,6 @@
 ### React Email Templates
 
 ![Email templates screenshot](img/react-email.png)
-
-### Mailpit - Local Email Testing
-
-![Mailpit screenshot](img/mailpit.png)
 
 ### Interactive API Documentation
 

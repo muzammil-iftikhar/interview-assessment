@@ -19,7 +19,7 @@ Requires Docker + Compose; backend commands run from `backend/` with `uv`; front
 ### Local dev
 
 ```bash
-docker compose up -d db mailpit
+docker compose up -d db
 cd backend && uv sync && uv run bash scripts/prestart.sh
 cd backend && uv run fastapi dev                 # http://localhost:8000/docs
 bun install
