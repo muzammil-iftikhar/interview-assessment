@@ -1,0 +1,67 @@
+<!doctype html><html><head><meta charset="utf-8"><style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{width:1600px;height:900px;font-family:Segoe UI,Arial,sans-serif;background:#f5f7fb;color:#17243a;padding:34px 44px}
+h1{font-size:30px;color:#0f2a4a;margin-bottom:4px}
+.sub{font-size:15px;color:#5b6b82;margin-bottom:22px}
+.bands{display:flex;flex-direction:column;gap:18px;height:740px}
+.band{border-radius:16px;padding:16px 20px;flex:1;position:relative}
+.band h2{font-size:17px;margin-bottom:10px;letter-spacing:.3px}
+.flow{display:flex;align-items:center;gap:14px;height:calc(100% - 34px)}
+.node{background:#fff;border:2px solid #c9d6e8;border-radius:12px;padding:12px 16px;box-shadow:0 3px 8px rgba(15,42,74,.08);min-width:150px}
+.node b{display:block;font-size:15px;color:#12355b;margin-bottom:3px}
+.node span{font-size:12px;color:#5b6b82;line-height:1.35}
+.arrow{font-size:28px;color:#3d6fb0;font-weight:700}
+.band.agent{background:#eef4fc;border:1px solid #c6d9f2}
+.band.eng{background:#f2f8f1;border:1px solid #c9e2c4}
+.band.run{background:#fdf6ec;border:1px solid #f0d9b5}
+.band h2{color:#12355b}
+.chip{display:inline-block;background:#fff;border:1px solid #cdd9e8;border-radius:999px;padding:7px 12px;margin:4px 6px 4px 0;font-size:13px;color:#243b5a}
+.chip.green{border-color:#9fd09a;background:#f7fff5}
+.chip.red{border-color:#e3a3a3;background:#fff7f7;color:#8a1f1f}
+.chip.amber{border-color:#e7c48d;background:#fffbf3}
+.gate{display:flex;align-items:center;gap:12px}
+.gate .box{flex:1;background:#fff;border-radius:12px;padding:10px 14px;border:2px solid #c9d6e8}
+.gate b{display:block;font-size:14px;color:#12355b}
+.gate span{font-size:12px;color:#5b6b82}
+.note{position:absolute;right:22px;top:16px;font-size:12px;color:#5b6b82}
+</style></head><body>
+<h1>Agentic Application Delivery — Architecture</h1>
+<div class="sub">Simple CRUD app as the vehicle: React SPA + FastAPI + PostgreSQL · built and governed by an agentic engineering workflow</div>
+<div class="bands">
+  <div class="band agent"><span class="note">Engineering control plane</span><h2>1 · Agent workbench</h2>
+    <div class="flow">
+      <div class="node"><b>pi orchestrator</b><span>AGENTS.md · spec/ADR · skills</span></div>
+      <div class="arrow">→</div>
+      <div class="node"><b>Subagents + worktrees</b><span>scout / researcher / worker<br/>3 tasks in parallel</span></div>
+      <div class="arrow">→</div>
+      <div class="node"><b>Live Kanban</b><span>Backlog.md · 6 stages<br/>In Progress → Judge Running</span></div>
+      <div class="arrow">→</div>
+      <div class="node"><b>MCP servers</b><span>GitHub · Context7<br/>chrome-devtools</span></div>
+    </div>
+  </div>
+  <div class="band eng"><span class="note">Quality gate</span><h2>2 · GitHub, CI and Judge gate</h2>
+    <div class="flow">
+      <div class="node"><b>Fork + PR</b><span>reviewed change</span></div>
+      <div class="arrow">→</div>
+      <div class="node"><b>CI</b><span>tests · 4-shard e2e<br/>compose build · zizmor</span></div>
+      <div class="arrow">→</div>
+      <div class="node" style="border-color:#e3a3a3"><b>Judge agent</b><span>Cloudflare security-audit<br/>+ edge-case review</span></div>
+      <div class="arrow">→</div>
+      <div class="node"><b>Verdict</b><span><span class="chip red" style="margin:0">REJECT</span> Critical / Major only → fix<br/><span class="chip green" style="margin:0">ACCEPT</span> → human merge · post-merge revert path</span></div>
+    </div>
+  </div>
+  <div class="band run"><span class="note">Deployed sandbox</span><h2>3 · Local Docker Compose runtime</h2>
+    <div class="flow">
+      <div class="node"><b>Browser</b><span>React SPA<br/>login · items · tags filter</span></div>
+      <div class="arrow">→</div>
+      <div class="node"><b>Traefik</b><span>edge routing</span></div>
+      <div class="arrow">→</div>
+      <div class="node"><b>FastAPI container</b><span>/api/v1 + built React SPA<br/>stateless · JWT auth</span></div>
+      <div class="arrow">→</div>
+      <div class="node"><b>PostgreSQL 18</b><span>items + tags (ARRAY)<br/>Alembic migration</span></div>
+      <div class="arrow">+</div>
+      <div class="node"><b>Support</b><span>Mailpit · Adminer</span></div>
+    </div>
+  </div>
+</div>
+</body></html>
