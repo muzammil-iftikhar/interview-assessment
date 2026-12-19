@@ -74,6 +74,83 @@ test.describe("Items management", () => {
     await expect(page.getByText("Title is required")).toBeVisible()
   })
 
+  test.describe("Tags", () => {
+    const randomTag = () => `tag-${Math.random().toString(36).substring(2, 8)}`
+
+    test("Create an item with tags and show them in the Tags column", async ({
+      page,
+    }) => {
+      const title = randomItemTitle()
+      const tagA = randomTag()
+      const tagB = randomTag()
+
+      await page.getByRole("button", { name: "Add Item" }).click()
+      await page.getByLabel("Title").fill(title)
+      await page.getByLabel("Tags").fill(`${tagA}, ${tagB}`)
+      await page.getByRole("button", { name: "Save" }).click()
+
+      await expect(page.getByText("Item created successfully")).toBeVisible()
+      const row = page.getByRole("row").filter({ hasText: title })
+      await expect(row).toBeVisible()
+      await expect(row.getByText(tagA, { exact: true })).toBeVisible()
+      await expect(row.getByText(tagB, { exact: true })).toBeVisible()
+    })
+
+    test("Edit item tags", async ({ page }) => {
+      const title = randomItemTitle()
+      const originalTag = randomTag()
+      const updatedTag = randomTag()
+
+      await page.getByRole("button", { name: "Add Item" }).click()
+      await page.getByLabel("Title").fill(title)
+      await page.getByLabel("Tags").fill(originalTag)
+      await page.getByRole("button", { name: "Save" }).click()
+      await expect(page.getByText("Item created successfully")).toBeVisible()
+      await expect(page.getByRole("dialog")).not.toBeVisible()
+
+      const row = page.getByRole("row").filter({ hasText: title })
+      await row.getByRole("button").last().click()
+      await page.getByRole("menuitem", { name: "Edit Item" }).click()
+
+      await expect(page.getByLabel("Tags")).toHaveValue(originalTag)
+      await page.getByLabel("Tags").fill(updatedTag)
+      await page.getByRole("button", { name: "Save" }).click()
+
+      await expect(page.getByText("Item updated successfully")).toBeVisible()
+      await expect(page.getByText(updatedTag, { exact: true })).toBeVisible()
+      await expect(
+        row.getByText(originalTag, { exact: true }),
+      ).not.toBeVisible()
+    })
+
+    test("Filter items by tag and clear the filter", async ({ page }) => {
+      const items = [
+        { title: randomItemTitle(), tag: randomTag() },
+        { title: randomItemTitle(), tag: randomTag() },
+      ]
+
+      for (const { title, tag } of items) {
+        await page.getByRole("button", { name: "Add Item" }).click()
+        await page.getByLabel("Title").fill(title)
+        await page.getByLabel("Tags").fill(tag)
+        await page.getByRole("button", { name: "Save" }).click()
+        await expect(page.getByText("Item created successfully")).toBeVisible()
+        await expect(page.getByRole("dialog")).not.toBeVisible()
+      }
+
+      const [itemA, itemB] = items
+      const filter = page.getByLabel("Filter by tag")
+      await filter.fill(itemA.tag)
+
+      await expect(page.getByText(itemA.title)).toBeVisible()
+      await expect(page.getByText(itemB.title)).not.toBeVisible()
+
+      await filter.fill("")
+      await expect(page.getByText(itemA.title)).toBeVisible()
+      await expect(page.getByText(itemB.title)).toBeVisible()
+    })
+  })
+
   test.describe("Edit and Delete", () => {
     let itemTitle: string
 
