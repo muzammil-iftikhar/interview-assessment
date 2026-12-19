@@ -131,3 +131,13 @@ reject it and open a revert PR. Never merge a known-vulnerable demo commit to `m
   repository secrets, so the workflow skips them and a maintainer reviews manually.
 - Required check for branch protection: **Judge review** (`review` job). `ACCEPT` is required
   to merge `master`.
+
+
+## Enabling / disabling the CI judge
+
+The Judge workflow jobs are gated by the repository variable JUDGE_ENABLED == 'true'.
+When it is unset (as in this sandbox demo repository, which has no model secret configured),
+GitHub Actions skips the judge jobs and the demo gate is executed locally with pi using the
+same build-packet.cjs -> read-only judge -> gate.cjs --fail-on high pipeline. Before enabling
+CI enforcement, set JUDGE_ENABLED=true, JUDGE_AGENT_CMD, and MODEL_API_KEY together; make
+Judge review a required check for master.

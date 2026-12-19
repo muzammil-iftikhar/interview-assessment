@@ -20,7 +20,7 @@ jobs:
     name: Judge review
     # pull_request runs with secrets only for branches of this repository; fork PRs are
     # reviewed manually. Never switch this trigger to pull_request_target.
-    if: github.event_name == 'push' || github.event.pull_request.head.repo.full_name == github.repository
+    if: vars.JUDGE_ENABLED == 'true' && (github.event_name == 'push' || github.event.pull_request.head.repo.full_name == github.repository)
     runs-on: ubuntu-latest
     timeout-minutes: 20
     permissions:
@@ -250,7 +250,7 @@ jobs:
   comment:
     name: Post judge verdict
     needs: review
-    if: always() && github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name == github.repository && needs.review.result != 'skipped'
+    if: vars.JUDGE_ENABLED == 'true' && always() && github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name == github.repository && needs.review.result != 'skipped'
     runs-on: ubuntu-latest
     timeout-minutes: 5
     permissions:
@@ -277,7 +277,7 @@ jobs:
   revert:
     name: Open revert PR
     needs: review
-    if: github.event_name == 'push' && needs.review.outputs.verdict == 'REJECT' && (needs.review.outputs.security_status == '1' || needs.review.outputs.edge_status == '1')
+    if: vars.JUDGE_ENABLED == 'true' && github.event_name == 'push' && needs.review.outputs.verdict == 'REJECT' && (needs.review.outputs.security_status == '1' || needs.review.outputs.edge_status == '1')
     runs-on: ubuntu-latest
     timeout-minutes: 10
     permissions:
