@@ -56,6 +56,10 @@ export type ItemCreate = {
      * Description
      */
     description?: string | null;
+    /**
+     * Tags
+     */
+    tags?: Array<string>;
 };
 
 /**
@@ -70,6 +74,10 @@ export type ItemPublic = {
      * Description
      */
     description?: string | null;
+    /**
+     * Tags
+     */
+    tags?: Array<string>;
     /**
      * Id
      */
@@ -96,6 +104,10 @@ export type ItemUpdate = {
      * Description
      */
     description?: string | null;
+    /**
+     * Tags
+     */
+    tags?: Array<string> | null;
 };
 
 /**
@@ -784,6 +796,10 @@ export type itemsReadItemsData = {
          * Limit
          */
         limit?: number;
+        /**
+         * Tag
+         */
+        tag?: string | null;
     };
     url: '/api/v1/items/';
 };
