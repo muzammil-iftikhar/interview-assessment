@@ -1,7 +1,9 @@
 import uuid
 from datetime import UTC, datetime
 
-from pydantic import EmailStr
+from pydantic import EmailStr, field_validator
+from sqlalchemy import Column, String, text
+from sqlalchemy.dialects.postgresql import ARRAY
 from sqlmodel import Field, Relationship, SQLModel
 
 
@@ -66,21 +68,44 @@ class UsersPublic(SQLModel):
     count: int
 
 
+def normalize_tags(tags: list[str]) -> list[str]:
+    normalized: list[str] = []
+    seen: set[str] = set()
+    for tag in tags:
+        cleaned = tag.strip()
+        if cleaned and cleaned not in seen:
+            seen.add(cleaned)
+            normalized.append(cleaned)
+    return normalized
+
+
 # Shared properties
 class ItemBase(SQLModel):
     title: str = Field(min_length=1, max_length=255)
     description: str | None = Field(default=None, max_length=255)
+    tags: list[str] = Field(default_factory=list)
 
 
 # Properties to receive on item creation
 class ItemCreate(ItemBase):
-    pass
+    @field_validator("tags", mode="after")
+    @classmethod
+    def _normalize_tags(cls, tags: list[str]) -> list[str]:
+        return normalize_tags(tags)
 
 
 # Properties to receive on item update
 class ItemUpdate(SQLModel):
     title: str | None = Field(default=None, min_length=1, max_length=255)
     description: str | None = Field(default=None, max_length=255)
+    tags: list[str] | None = Field(default=None)
+
+    @field_validator("tags", mode="after")
+    @classmethod
+    def _normalize_tags(cls, tags: list[str] | None) -> list[str]:
+        if tags is None:
+            raise ValueError("tags must be a list of strings")
+        return normalize_tags(tags)
 
 
 # Database model, database table inferred from class name
@@ -91,6 +116,14 @@ class Item(ItemBase, table=True):
         foreign_key="user.id", nullable=False, ondelete="CASCADE"
     )
     owner: User | None = Relationship(back_populates="items")
+    tags: list[str] = Field(
+        default_factory=list,
+        sa_column=Column(
+            ARRAY(String),
+            nullable=False,
+            server_default=text("'{}'::varchar[]"),
+        ),
+    )
 
 
 # Properties to return via API, id is always required
