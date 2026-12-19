@@ -115,7 +115,7 @@ rows = [
     ("1", "React frontend", "Login, items list, add/edit form and tag filter.", TEAL),
     ("2", "FastAPI backend (Python)", "REST API, JWT auth, SQLModel/SQLAlchemy and Alembic migrations.", TEAL),
     ("3", "PostgreSQL database", "Stores users and items, including the tags used for filtering.", TEAL),
-    ("4", "Docker Compose", "Runs the app, database, Traefik proxy, Mailpit and Adminer locally.", AMBER),
+    ("4", "Docker Compose", "Runs the app, database, Traefik proxy and Mailpit locally.", AMBER),
 ]
 ry = 1.88
 for num, h1, body, col in rows:
@@ -151,7 +151,7 @@ mock_item(4.36, "Prepare for Systems Limited", "Review deck and architecture", [
 mock_item(5.26, "Publish API docs", "Confirm OpenAPI reference", ["docs"])
 text(s, 8.15, 6.30, 4.35, 0.3, [{"text": "Product view: items, tags and tag filter", "size": 11, "color": MUTED, "align": PP_ALIGN.CENTER}], align=PP_ALIGN.CENTER)
 footer(s, 2)
-note(s, "0:30-1:20  Cover the app itself: it is a multi-user item tracker. Users log in, create and edit items with titles, descriptions and tags, delete items, and filter by tag. The frontend is React; the backend is FastAPI in Python; the database is PostgreSQL; everything runs locally in Docker Compose with Traefik, Mailpit and Adminer. I started from the official FastAPI full-stack template, so auth, migrations, the generated API client and tests were already in place; the work is about the delivery workflow. Keep this to about 40 seconds.")
+note(s, "0:30-1:20  Cover the app itself: it is a multi-user item tracker. Users log in, create and edit items with titles, descriptions and tags, delete items, and filter by tag. The frontend is React; the backend is FastAPI in Python; the database is PostgreSQL; everything runs locally in Docker Compose with Traefik and Mailpit. I started from the official FastAPI full-stack template, so auth, migrations, the generated API client and tests were already in place; the work is about the delivery workflow. Keep this to about 40 seconds.")
 
 # ---------------- Slide 3 — Agentic engineering process ----------------
 s = prs.slides.add_slide(BLANK); bg(s, LIGHT)

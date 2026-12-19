@@ -34,7 +34,7 @@ Run of show: 0–2 min problem framing/strategy · 2–7 min working flow descri
 ## 2–7 min — Working flow + evidence
 
 **2:00–2:45 — Architecture of the demo.** [Show architecture.md (a)]
-- Browser → Traefik → FastAPI container (serves React SPA + API) → PostgreSQL; support services Mailpit, Adminer and a Playwright test container, all local Docker Compose.
+- Browser → Traefik → FastAPI container (serves React SPA + API) → PostgreSQL; support services Mailpit and a Playwright test container, all local Docker Compose.
 - Deliberate simplicity: one deployable app + one database, so attention stays on the delivery flow, not infra plumbing.
 - Built on the official FastAPI full-stack template: auth, migrations, generated API client and tests already solved, giving a realistic vertical slice instead of boilerplate.
 

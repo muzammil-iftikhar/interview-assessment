@@ -10,7 +10,6 @@ flowchart TB
     Backend["FastAPI container :8000<br/>serves React SPA + /api/v1<br/>(Swagger /docs)"]
     DB[("PostgreSQL 18<br/>app-db-data :5432")]
     Mailpit["Mailpit<br/>UI :8025 / SMTP :1025"]
-    Adminer["Adminer :8080"]
     Playwright["Playwright test container<br/>frontend/Dockerfile.playwright"]
   end
   subgraph Agentic["Agentic workflow (host)"]
@@ -25,7 +24,6 @@ flowchart TB
   end
 
   Browser --> Traefik --> Backend
-  Traefik --> Adminer --> DB
   Backend --> DB
   Backend --> Mailpit
   Playwright -->|"http://backend:8000"| Backend
@@ -38,7 +36,8 @@ flowchart TB
   CI -->|"ACCEPT/REJECT"| Board
 ```
 
-Local URLs: app `http://localhost` (Traefik) or `http://localhost:8000` (FastAPI); docs `http://localhost:8000/docs`; Mailpit `http://localhost:8025`; Adminer `http://localhost:8080`; Traefik UI `http://localhost:8090`.
+Local URLs: app `http://localhost` (Traefik) or `http://localhost:8000` (FastAPI); docs `http://localhost:8000/docs`; Mailpit `http://localhost:8025`; Traefik UI `http://localhost:8090`.
+
 
 ## (b) Scaling evolution on cloud
 
