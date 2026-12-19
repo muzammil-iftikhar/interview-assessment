@@ -21,14 +21,14 @@ date: "Monday, 21 December 2026"
 The repo uses the Superpowers workflow, installed as a project-local pi package in `.pi/settings.json` (`git:github.com/obra/superpowers`):
 
 - `brainstorming`: turn the request into an agreed design with trade-offs.
-- `writing-plans`: split work into small tasks with exact paths and verification steps.
+- `writing-plans`: split work into small tasks with exact paths and verification steps; mirror each task to a Backlog.md card.
 - `executing-plans` / `subagent-driven-development`: implement task by task; dispatch parallel subagents for independent tasks.
 - `test-driven-development`: RED → GREEN → REFACTOR for each task.
 - `requesting-code-review`: review against the plan; the read-only judge gate checks PRs.
 - `finishing-a-development-branch`: verify, merge or open a PR, deploy locally and smoke check.
 
 ::: notes
-(60 sec) This is the Superpowers workflow used in the demo: brainstorming, writing-plans, executing-plans or subagent-driven-development, TDD, requesting-code-review, then finishing-a-development-branch. Point each step at its artifact: design and ADR; the plan and Backlog cards; worktrees and commits; the 73 backend tests, 93% coverage, Playwright shards and CI; PR #1 review plus the judge gate; local Docker deploy and smoke check. Superpowers is installed as a project-local pi package; skills auto-trigger, with no prompt templates in .pi/prompts/.
+(60 sec) This is the Superpowers workflow used in the demo: brainstorming, writing-plans, executing-plans or subagent-driven-development, TDD, requesting-code-review, then finishing-a-development-branch. Point each step at its artifact: design and ADR; the plan and Backlog cards mirrored from it; worktrees and commits; the 73 backend tests, 93% coverage, Playwright shards and CI; PR #1 review plus the judge gate; local Docker deploy and smoke check. Superpowers is installed as a project-local pi package; skills auto-trigger, with no prompt templates in .pi/prompts/. The project backlog-board-sync skill keeps one Backlog card per plan task moving through In Progress, Review and Done.
 :::
 
 # Architecture

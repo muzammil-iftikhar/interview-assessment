@@ -19,7 +19,7 @@ A: Clear ownership: backend, frontend and ops cards touch disjoint areas. Worktr
 ## Agent workflow & context
 
 **Q: How did you provide context to the agents?**
-A: Layered and in-repo: a project guide (scope, commands, approvals, security), feature spec + ADR (contract and chosen data shape), Backlog cards with descriptions/comments/acceptance criteria and status history, Superpowers skills and supporting project skills, MCP servers (GitHub, Context7 docs, chrome-devtools browser checks), and facts read directly from the repo.
+A: Layered and in-repo: a project guide (scope, commands, approvals, security), feature spec + ADR (contract and chosen data shape), Backlog cards with descriptions/comments/acceptance criteria and status history, Superpowers skills plus the project backlog-board-sync skill (mirrors plan tasks to Backlog cards), supporting project skills, MCP servers (GitHub, Context7 docs, chrome-devtools browser checks), and facts read directly from the repo.
 
 **Q: Why Superpowers instead of plain prompts or a custom framework?**
 A: Superpowers is installed as a project-local pi package and supplies composable, auto-triggered skills for brainstorming, planning, execution, TDD, code review and finishing a branch. That keeps the workflow in maintained skills rather than custom prompt files; plain prompts drift and are hard to audit, and a custom framework adds overhead for no gain. The Cloudflare security-audit skill remains separately vendored for the judge gate's packet and gate scripts, and framework package skills keep library guidance current.

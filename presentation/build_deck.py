@@ -158,7 +158,7 @@ s = prs.slides.add_slide(BLANK); bg(s, LIGHT)
 header(s, "WHAT WE WILL DEMO", "The Superpowers workflow", "brainstorming → writing-plans → executing-plans → TDD → code review → finish branch.")
 steps = [
     ("1", "brainstorming", "Design spec", "Questions, trade-offs and an agreed design before code."),
-    ("2", "writing-plans", "Task plan", "Small tasks with exact paths, criteria and verification."),
+    ("2", "writing-plans", "Plan + cards", "One Backlog card per task, with criteria and dependencies."),
     ("3", "executing-plans", "Build slices", "Subagent-driven work; parallel agents when independent."),
     ("4", "TDD", "Tests first", "RED → GREEN → refactor; full suite and build each task."),
     ("5", "code review", "Request review", "requesting-code-review against the plan; judge gate on PRs."),
@@ -173,10 +173,10 @@ for i, (num, cmd, h1, body) in enumerate(steps):
     text(s, x + 0.18, 2.86, cw - 0.30, 0.30, [{"text": h1, "size": 11.3, "bold": True, "color": TEAL_DARK}])
     text(s, x + 0.18, 3.18, cw - 0.30, 1.45, [{"text": body, "size": 11.0, "color": MUTED, "line_spacing": 1.08}])
 box(s, 0.7, 5.05, 11.93, 1.10, PALE_TEAL, radius=0.1)
-text(s, 0.96, 5.23, 11.4, 0.30, [{"text": "Project-local pi package: git:github.com/obra/superpowers · skills auto-load · rules in AGENTS.md", "size": 13, "bold": True, "color": TEAL_DARK}])
+text(s, 0.96, 5.23, 11.4, 0.30, [{"text": "Project-local pi package: git:github.com/obra/superpowers · skills auto-load · board sync in AGENTS.md", "size": 13, "bold": True, "color": TEAL_DARK}])
 text(s, 0.96, 5.60, 11.4, 0.30, [{"text": "Demoed live: Backlog.md kanban · subagents (scout, researcher, worker) · worktrees · MCP tool calls", "size": 12.5, "color": TEAL_DARK}])
 footer(s, 3)
-note(s, "1:20-2:20  This is the Superpowers workflow used in the demo: brainstorming, writing-plans, executing-plans or subagent-driven-development, TDD, requesting-code-review, and finishing-a-development-branch. Point each step at its artifact: design and ADR; plan and Backlog cards; worktrees and commits; the 73 backend tests, 93% coverage, Playwright shards and CI; PR #1 review plus the judge gate; local Docker deploy and smoke check. Superpowers is installed as a project-local pi package and auto-triggers skills from natural language; there are no prompt templates in .pi/prompts/.")
+note(s, "1:20-2:20  This is the Superpowers workflow used in the demo: brainstorming, writing-plans, executing-plans or subagent-driven-development, TDD, requesting-code-review, and finishing-a-development-branch. Point each step at its artifact: design and ADR; plan and the Backlog cards mirrored from it by backlog-board-sync; worktrees and commits; the 73 backend tests, 93% coverage, Playwright shards and CI; PR #1 review plus the judge gate; local Docker deploy and smoke check. Superpowers is installed as a project-local pi package and auto-triggers skills from natural language; there are no prompt templates in .pi/prompts/. Cards move In Progress → Review → Done via backlog CLI with commit/test comments.")
 
 # ---------------- Slide 4 — Architecture image ----------------
 s = prs.slides.add_slide(BLANK); bg(s, LIGHT)

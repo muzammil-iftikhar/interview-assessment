@@ -59,7 +59,7 @@ cd frontend && bunx playwright test --ui         # or: bun run test:ui
 
 ## Agentic workflow
 
-- Workflow skills come from Superpowers, installed as a project-local pi package in `.pi/settings.json` (`git:github.com/obra/superpowers`, cloned under `.pi/git/`). Skills auto-load: brainstorming -> writing-plans -> executing-plans / subagent-driven-development -> test-driven-development -> requesting-code-review -> finishing-a-development-branch.
+- Workflow skills come from Superpowers, installed as a project-local pi package in `.pi/settings.json` (`git:github.com/obra/superpowers`, cloned under `.pi/git/`). Skills auto-load: brainstorming -> writing-plans -> executing-plans / subagent-driven-development -> test-driven-development -> requesting-code-review -> finishing-a-development-branch. Superpowers plan tasks are mirrored to the Backlog.md board via the mandatory sync rule below.
 - Supporting project skills live in `.agents/skills/`: Cloudflare `security-audit` for the judge gate, `library-skills`, and symlinked package skills (`fastapi`, `sqlmodel`).
 - No `.pi/prompts/` slash commands. Describe the task naturally and let Superpowers trigger; name a skill explicitly if needed.
 
@@ -69,6 +69,14 @@ cd frontend && bunx playwright test --ui         # or: bun run test:ui
 - `backlog agent-instructions` — start here for Backlog work; `backlog <command> --help` — options; record changes via CLI only.
 - Multi-session rule: multiple `pi` sessions in tmux tabs + git worktrees. The consolidated board lives in the main checkout's `backlog/`; all sessions update it from the main checkout path.
 - Workers in worktrees never edit `backlog/`; one card per task; orchestrator owns merges.
+
+### Superpowers → Backlog sync (mandatory)
+
+- Superpowers plans live in `docs/superpowers/plans/` and specs in `docs/superpowers/specs/`. The Backlog.md board is the visible work board; follow `.agents/skills/backlog-board-sync/SKILL.md` whenever a plan is written, approved or executed.
+- Immediately after `writing-plans` saves/approves a plan: create **one Backlog card per plan task** via the `backlog` CLI in `Backlog`, with description, spec/plan references, acceptance criteria and dependencies. Report the card IDs.
+- During `executing-plans` / `subagent-driven-development`: move the current card to `In Progress` at task start, then `Review` when its tests/build pass and its commit exists (add a comment with commit SHA and test result). Never leave active work without an `In Progress` card.
+- PR/judge stages: `Judge Running` while the judge runs; `Changes Requested` on rejection; `Done` after final review/merge. Keep plan checkboxes and Backlog statuses in sync.
+- Never edit `backlog/` files directly; worktree workers report to the main session, which owns the board.
 
 ## Judge gate policy
 

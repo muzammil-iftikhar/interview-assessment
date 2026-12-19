@@ -39,9 +39,9 @@ git worktree list                                   # t1-backend, t2-frontend, t
 
 Superpowers is installed as a project-local pi package: `.pi/settings.json` lists `git:github.com/obra/superpowers`, cloned under `.pi/git/github.com/obra/superpowers`. Skills auto-trigger from natural language; there are no `.pi/prompts/` slash commands. In the talk, point at the artifact for each skill (about 60 seconds):
 
-1. `brainstorming`: open `SPEC.md` (live feature) or `docs/history/item-tags/feature-spec.md` and its ADR; show design questions, trade-offs and agreed scope.
-2. `writing-plans`: open the live board at http://127.0.0.1:6420 (or run `backlog task list --plain`) and `tasks/plan.md` when present; point at tasks with paths, acceptance criteria and verification steps.
-3. `executing-plans` / `subagent-driven-development`: run `git worktree list`; show the three prepared task slices and commits; mention parallel scout → researcher → worker subagents where tasks are independent.
+1. `brainstorming`: open `docs/superpowers/specs/YYYY-MM-DD-<topic>-design.md` (live feature) or `docs/history/item-tags/feature-spec.md` for the prepared tags work; show design questions, trade-offs and agreed scope.
+2. `writing-plans`: open the plan at `docs/superpowers/plans/YYYY-MM-DD-<feature>.md` and the live board at http://127.0.0.1:6420 (or run `backlog task list --plain`); point at the Backlog cards created from the plan by `backlog-board-sync` — one per task, with paths, acceptance criteria and verification steps.
+3. `executing-plans` / `subagent-driven-development`: run `git worktree list`; show the three prepared task slices and commits; mention parallel scout → researcher → worker subagents where tasks are independent. Cards move `In Progress → Review → Done` via `backlog task edit` with commit/test comments.
 4. `test-driven-development`: open PR #1 checks or CI; quote 73 backend tests, 93% coverage, Playwright across 4 shards.
 5. `requesting-code-review`: open PR #1 comments (initial REJECT, then ACCEPT); mention the read-only judge gate and `docs/judge-policy.md`.
 6. `finishing-a-development-branch`: run `docker compose ps`, open http://localhost:8000/; point at the human-approved merge and local deploy.
