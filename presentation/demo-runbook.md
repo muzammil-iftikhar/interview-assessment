@@ -35,21 +35,21 @@ git worktree list                                   # t1-backend, t2-frontend, t
   `docker compose build backend && docker compose up -d --wait backend`
   Migrations/initial data: `docker compose run --rm backend bash scripts/prestart.sh`
 
-## Showing the agent-skills loop in the demo
+## Showing the Superpowers workflow in the demo
 
-The six pi prompt commands live in `.pi/prompts/` and their matching skills in `.agents/skills/`. In the talk, do not type all six live; point at the artifacts for each step (about 60 seconds):
+Superpowers is installed as a project-local pi package: `.pi/settings.json` lists `git:github.com/obra/superpowers`, cloned under `.pi/git/github.com/obra/superpowers`. Skills auto-trigger from natural language; there are no `.pi/prompts/` slash commands. In the talk, point at the artifact for each skill (about 60 seconds):
 
-1. `/spec`: open `docs/history/item-tags/feature-spec.md` and `docs/history/item-tags/adr/0001-item-tags-and-filter.md`; mention `.pi/prompts/spec.md` and `spec-driven-development`.
-2. `/plan`: open the live board at http://127.0.0.1:6420 (or run `backlog task list --plain`); point at cards with acceptance criteria and dependencies.
-3. `/build`: run `git worktree list`; show the three task slices and commits; mention `.pi/prompts/build.md`, `incremental-implementation` and scout → researcher → worker subagents.
-4. `/test`: open PR #1 checks or CI; quote 73 backend tests, 93% coverage, Playwright across 4 shards; mention `.pi/prompts/test.md` and `test-driven-development`.
-5. `/review`: open PR #1 comments (initial REJECT, then ACCEPT); mention `.pi/prompts/review.md`, the read-only judge gate and `docs/judge-policy.md`.
-6. `/ship`: show `.pi/prompts/ship.md`, run `docker compose ps`, open http://localhost:8000/; point at the human-approved merge and local deploy.
+1. `brainstorming`: open `SPEC.md` (live feature) or `docs/history/item-tags/feature-spec.md` and its ADR; show design questions, trade-offs and agreed scope.
+2. `writing-plans`: open the live board at http://127.0.0.1:6420 (or run `backlog task list --plain`) and `tasks/plan.md` when present; point at tasks with paths, acceptance criteria and verification steps.
+3. `executing-plans` / `subagent-driven-development`: run `git worktree list`; show the three prepared task slices and commits; mention parallel scout → researcher → worker subagents where tasks are independent.
+4. `test-driven-development`: open PR #1 checks or CI; quote 73 backend tests, 93% coverage, Playwright across 4 shards.
+5. `requesting-code-review`: open PR #1 comments (initial REJECT, then ACCEPT); mention the read-only judge gate and `docs/judge-policy.md`.
+6. `finishing-a-development-branch`: run `docker compose ps`, open http://localhost:8000/; point at the human-approved merge and local deploy.
 
-If asked whether the commands really work, be direct: the prompt files are installed for pi and the artifacts above came from that workflow; you can run one command live in a scratch session if the interviewer wants to see it, but it is not necessary for the 10-minute demo.
+If asked whether Superpowers is installed and active, run `pi list` (Project packages shows `git:github.com/obra/superpowers`) and point at the skills directory `.pi/git/github.com/obra/superpowers/skills/`. Superpowers auto-triggers on a fresh session; it is not a slash command.
 
 ## 10-minute demo flow (see presentation/outline.md for detail)
-- 0-2 min: repo fork + problem framing + strategy (spec/ADR, Backlog board, 3 parallel pi worktrees/subagents, agent-skills + Cloudflare security-audit skill, MCP).
+- 0-2 min: repo fork + problem framing + strategy (spec/ADR, Backlog board, 3 parallel pi worktrees/subagents, Superpowers + Cloudflare security-audit skill, MCP).
 - 2-7 min: local Docker architecture + tags feature (ARRAY column/migration/API/UI/generated client) + tests (73 passed, 93% coverage) + CI + #2491 fix + judge gate story:
   - PR #1 initial REJECT at 512097b: Critical SQL injection (backend/app/api/routes/items.py:31 raw f-string SQL) caught by security-audit diff-review; edge review High + Medium advisory; card moved to Changes Requested.
   - Fix 1d6da93 (parameterized filter) + regression tests; hardening 491dceb (ARRAY.contains, ty check + revert always()); final ACCEPT at ffb7db1; merged edd3c41.

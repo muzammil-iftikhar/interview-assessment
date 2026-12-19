@@ -18,17 +18,17 @@ date: "Monday, 21 December 2026"
 
 # The agentic engineering process
 
-The repo wires the addyosmani agent-skills loop as pi slash commands in `.pi/prompts/`, backed by skills in `.agents/skills/`:
+The repo uses the Superpowers workflow, installed as a project-local pi package in `.pi/settings.json` (`git:github.com/obra/superpowers`):
 
-- `/spec`: feature spec and ADR written before code.
-- `/plan`: board cards with acceptance criteria, dependencies and ownership.
-- `/build`: incremental implementation; three parallel subagent tasks in separate worktrees.
-- `/test`: TDD, backend tests, Playwright end-to-end checks and the coverage gate.
-- `/review`: five-axis code review plus CI and the read-only judge gate.
-- `/ship`: local Docker Compose deploy, smoke check and human-approved merge.
+- `brainstorming`: turn the request into an agreed design with trade-offs.
+- `writing-plans`: split work into small tasks with exact paths and verification steps.
+- `executing-plans` / `subagent-driven-development`: implement task by task; dispatch parallel subagents for independent tasks.
+- `test-driven-development`: RED → GREEN → REFACTOR for each task.
+- `requesting-code-review`: review against the plan; the read-only judge gate checks PRs.
+- `finishing-a-development-branch`: verify, merge or open a PR, deploy locally and smoke check.
 
 ::: notes
-(60 sec) This is the agent-skills loop we will show in the demo: /spec, /plan, /build, /test, /review, /ship. Point each step at its artifact: /spec is the feature spec and ADR; /plan is the Backlog.md board with acceptance criteria; /build is the three parallel worktree tasks and subagent runs; /test is the 73 backend tests, 93% coverage, Playwright shards and CI; /review is the 5-axis review plus the read-only judge gate; /ship is the local Docker Compose deploy, smoke check and human-approved merge. The prompt commands are in .pi/prompts/ and the matching skills in .agents/skills/.
+(60 sec) This is the Superpowers workflow used in the demo: brainstorming, writing-plans, executing-plans or subagent-driven-development, TDD, requesting-code-review, then finishing-a-development-branch. Point each step at its artifact: design and ADR; the plan and Backlog cards; worktrees and commits; the 73 backend tests, 93% coverage, Playwright shards and CI; PR #1 review plus the judge gate; local Docker deploy and smoke check. Superpowers is installed as a project-local pi package; skills auto-trigger, with no prompt templates in .pi/prompts/.
 :::
 
 # Architecture

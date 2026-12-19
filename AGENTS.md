@@ -59,9 +59,9 @@ cd frontend && bunx playwright test --ui         # or: bun run test:ui
 
 ## Agentic workflow
 
-- Project-local skills live in `.agents/skills/`: 26 addyosmani agent-skills plus Cloudflare `security-audit`, `library-skills`, and symlinked package skills (`fastapi`, `sqlmodel`).
-- Slash commands live in `.pi/prompts/`: `/spec`, `/plan`, `/build`, `/test`, `/review`, `/ship`, `/code-simplify`, `/constraints`, `/a11y`, `/webperf`.
-- Use the skilled workflow: spec -> plan -> build -> test -> review -> ship.
+- Workflow skills come from Superpowers, installed as a project-local pi package in `.pi/settings.json` (`git:github.com/obra/superpowers`, cloned under `.pi/git/`). Skills auto-load: brainstorming -> writing-plans -> executing-plans / subagent-driven-development -> test-driven-development -> requesting-code-review -> finishing-a-development-branch.
+- Supporting project skills live in `.agents/skills/`: Cloudflare `security-audit` for the judge gate, `library-skills`, and symlinked package skills (`fastapi`, `sqlmodel`).
+- No `.pi/prompts/` slash commands. Describe the task naturally and let Superpowers trigger; name a skill explicitly if needed.
 
 ## Backlog.md board
 

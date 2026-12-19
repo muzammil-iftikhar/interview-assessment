@@ -153,30 +153,30 @@ text(s, 8.15, 6.30, 4.35, 0.3, [{"text": "Product view: items, tags and tag filt
 footer(s, 2)
 note(s, "0:30-1:20  Cover the app itself: it is a multi-user item tracker. Users log in, create and edit items with titles, descriptions and tags, delete items, and filter by tag. The frontend is React; the backend is FastAPI in Python; the database is PostgreSQL; everything runs locally in Docker Compose with Traefik. I started from the official FastAPI full-stack template, so auth, migrations, the generated API client and tests were already in place; the work is about the delivery workflow. Keep this to about 40 seconds.")
 
-# ---------------- Slide 3 — Agentic engineering process ----------------
+# ---------------- Slide 3 — Superpowers workflow ----------------
 s = prs.slides.add_slide(BLANK); bg(s, LIGHT)
-header(s, "WHAT WE WILL DEMO", "The agentic engineering process", "The agent-skills loop: /spec → /plan → /build → /test → /review → /ship.")
+header(s, "WHAT WE WILL DEMO", "The Superpowers workflow", "brainstorming → writing-plans → executing-plans → TDD → code review → finish branch.")
 steps = [
-    ("1", "/spec", "Spec + ADR", "Scope, contract and trade-offs written before code."),
-    ("2", "/plan", "Tasks + criteria", "Board cards with acceptance criteria and dependencies."),
-    ("3", "/build", "Incremental build", "Small slices; parallel subagents in worktrees."),
-    ("4", "/test", "Automated tests", "Unit, API and Playwright e2e; coverage gate."),
-    ("5", "/review", "Code + judge review", "5-axis review, CI and read-only security judge."),
-    ("6", "/ship", "Ship + smoke test", "Docker Compose deploy and local smoke; human merge."),
+    ("1", "brainstorming", "Design spec", "Questions, trade-offs and an agreed design before code."),
+    ("2", "writing-plans", "Task plan", "Small tasks with exact paths, criteria and verification."),
+    ("3", "executing-plans", "Build slices", "Subagent-driven work; parallel agents when independent."),
+    ("4", "TDD", "Tests first", "RED → GREEN → refactor; full suite and build each task."),
+    ("5", "code review", "Request review", "requesting-code-review against the plan; judge gate on PRs."),
+    ("6", "finish branch", "Ship", "Verify, merge/PR, local Docker deploy and smoke test."),
 ]
 cw, gap = 1.855, 0.16
 for i, (num, cmd, h1, body) in enumerate(steps):
     x = 0.7 + i * (cw + gap)
     box(s, x, 1.82, cw, 3.0, WHITE, line=BORDER, radius=0.06)
     circle(s, x + 0.18, 2.00, 0.40, PALE_TEAL, text=num, text_color=TEAL_DARK, size=11.5)
-    text(s, x + 0.18, 2.48, cw - 0.30, 0.34, [{"text": cmd, "size": 17.5, "bold": True, "font": "Cambria", "color": INK}])
-    text(s, x + 0.18, 2.86, cw - 0.30, 0.30, [{"text": h1, "size": 11.8, "bold": True, "color": TEAL_DARK}])
-    text(s, x + 0.18, 3.18, cw - 0.30, 1.45, [{"text": body, "size": 11.4, "color": MUTED, "line_spacing": 1.08}])
+    text(s, x + 0.18, 2.48, cw - 0.30, 0.34, [{"text": cmd, "size": 14.5, "bold": True, "font": "Cambria", "color": INK}])
+    text(s, x + 0.18, 2.86, cw - 0.30, 0.30, [{"text": h1, "size": 11.3, "bold": True, "color": TEAL_DARK}])
+    text(s, x + 0.18, 3.18, cw - 0.30, 1.45, [{"text": body, "size": 11.0, "color": MUTED, "line_spacing": 1.08}])
 box(s, 0.7, 5.05, 11.93, 1.10, PALE_TEAL, radius=0.1)
-text(s, 0.96, 5.23, 11.4, 0.30, [{"text": "Slash commands live in .pi/prompts/ · skills in .agents/skills/ · board in backlog/", "size": 13, "bold": True, "color": TEAL_DARK}])
+text(s, 0.96, 5.23, 11.4, 0.30, [{"text": "Project-local pi package: git:github.com/obra/superpowers · skills auto-load · rules in AGENTS.md", "size": 13, "bold": True, "color": TEAL_DARK}])
 text(s, 0.96, 5.60, 11.4, 0.30, [{"text": "Demoed live: Backlog.md kanban · subagents (scout, researcher, worker) · worktrees · MCP tool calls", "size": 12.5, "color": TEAL_DARK}])
 footer(s, 3)
-note(s, "1:20-2:20  This is the agent-skills loop we will show in the demo: /spec, /plan, /build, /test, /review, /ship. Point each step at its artifact: /spec is the feature spec and ADR; /plan is the Backlog.md board with acceptance criteria; /build is the three parallel worktree tasks and subagent runs; /test is the 73 backend tests, 93% coverage, Playwright shards and CI; /review is the 5-axis review plus the read-only judge gate; /ship is the local Docker Compose deploy, smoke check and human-approved merge. The prompt commands are in .pi/prompts/ and the matching skills in .agents/skills/.")
+note(s, "1:20-2:20  This is the Superpowers workflow used in the demo: brainstorming, writing-plans, executing-plans or subagent-driven-development, TDD, requesting-code-review, and finishing-a-development-branch. Point each step at its artifact: design and ADR; plan and Backlog cards; worktrees and commits; the 73 backend tests, 93% coverage, Playwright shards and CI; PR #1 review plus the judge gate; local Docker deploy and smoke check. Superpowers is installed as a project-local pi package and auto-triggers skills from natural language; there are no prompt templates in .pi/prompts/.")
 
 # ---------------- Slide 4 — Architecture image ----------------
 s = prs.slides.add_slide(BLANK); bg(s, LIGHT)
