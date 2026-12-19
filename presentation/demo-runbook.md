@@ -39,7 +39,7 @@ git worktree list                                   # t1-backend, t2-frontend, t
 
 The six pi prompt commands live in `.pi/prompts/` and their matching skills in `.agents/skills/`. In the talk, do not type all six live; point at the artifacts for each step (about 60 seconds):
 
-1. `/spec`: open `docs/feature-spec.md` and `docs/adr/0001-item-tags-and-filter.md`; mention `.pi/prompts/spec.md` and `spec-driven-development`.
+1. `/spec`: open `docs/history/item-tags/feature-spec.md` and `docs/history/item-tags/adr/0001-item-tags-and-filter.md`; mention `.pi/prompts/spec.md` and `spec-driven-development`.
 2. `/plan`: open the live board at http://127.0.0.1:6420 (or run `backlog task list --plain`); point at cards with acceptance criteria and dependencies.
 3. `/build`: run `git worktree list`; show the three task slices and commits; mention `.pi/prompts/build.md`, `incremental-implementation` and scout → researcher → worker subagents.
 4. `/test`: open PR #1 checks or CI; quote 73 backend tests, 93% coverage, Playwright across 4 shards; mention `.pi/prompts/test.md` and `test-driven-development`.

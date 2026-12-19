@@ -1,6 +1,6 @@
 # Feature Spec: Item Tags and Tag Filter (V1)
 
-Status: Implemented (PR #1, merged as edd3c41). References ADR `docs/adr/0001-item-tags-and-filter.md`.
+Status: Implemented (PR #1, merged as edd3c41). References ADR `docs/history/item-tags/adr/0001-item-tags-and-filter.md`.
 
 ## Problem
 The FastAPI full-stack template demo has items with only title/description. Interviewers need a
@@ -78,7 +78,7 @@ row; edit tags → updated; type tag in filter → only matching rows shown; cle
 - T2 (frontend worker): `frontend/src/**` and `frontend/tests/**`, excluding `frontend/src/client/**` generated files.
 - T3 (ops worker): `frontend/Dockerfile.playwright`, `.github/workflows/judge.yml`, `docs/judge-policy.md`.
 - Orchestrator integration: regenerate OpenAPI client, resolve conflicts, run backend + frontend tests.
-- Docs (`docs/feature-spec.md`, `docs/adr/0001-item-tags-and-filter.md`) owned by spec task; no `backlog/` edits.
+- Docs (`docs/feature-spec.md`, `docs/history/item-tags/adr/0001-item-tags-and-filter.md`) owned by spec task; no `backlog/` edits.
 
 ## Success Criteria
 - Above API contract holds for create/update/get/list; existing item tests still pass unchanged.
