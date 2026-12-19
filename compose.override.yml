@@ -63,6 +63,7 @@ services:
 
 
   playwright:
+    profiles: ["test"]  # test-only; not part of the runtime stack
     build:
       context: .
       dockerfile: frontend/Dockerfile.playwright
