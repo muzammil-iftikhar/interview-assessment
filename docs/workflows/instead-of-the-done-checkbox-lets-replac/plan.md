@@ -131,13 +131,13 @@ Execution order: backend model -> Alembic migration -> backend pytest coverage -
   - Do not modify Add Item, the items page filter, or backend files.
 
 - **Acceptance criteria:**
-  - [ ] Status column appears between Tags and actions.
-  - [ ] Select trigger displays the current status label and options use the required UI labels, submitting snake_case values.
-  - [ ] Missing/undefined status displays `Pending` and sends no accidental invalid value.
-  - [ ] Row select is disabled while its update mutation is pending.
-  - [ ] Success invalidates `["items"]`; error goes through `handleError`.
-  - [ ] Trigger has a row-specific accessible name.
-  - [ ] No checkbox is rendered for status.
+  - [x] Status column appears between Tags and actions.
+  - [x] Select trigger displays the current status label and options use the required UI labels, submitting snake_case values.
+  - [x] Missing/undefined status displays `Pending` and sends no accidental invalid value.
+  - [x] Row select is disabled while its update mutation is pending.
+  - [x] Success invalidates `["items"]`; error goes through `handleError`.
+  - [x] Trigger has a row-specific accessible name.
+  - [x] No checkbox is rendered for status.
 
 - **Tests to run / add:**
   - `cd frontend && bun run build && bun run lint`.
