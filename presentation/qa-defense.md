@@ -19,10 +19,10 @@ A: Clear ownership: backend, frontend and ops cards touch disjoint areas. Worktr
 ## Agent workflow & context
 
 **Q: How did you provide context to the agents?**
-A: Layered and in-repo: a project guide (scope, commands, approvals, security), feature spec + ADR (contract and chosen data shape), Backlog cards with descriptions/comments/acceptance criteria and status history, Superpowers skills plus the project backlog-board-sync skill (mirrors plan tasks to Backlog cards), supporting project skills, MCP servers (GitHub, Context7 docs, chrome-devtools browser checks), and facts read directly from the repo.
+A: Layered and in-repo: a project guide (scope, commands, approvals, security), feature spec + ADR (contract and chosen data shape), Backlog cards with descriptions/comments/acceptance criteria and status history, the project-local feature workflow extension and skill (clarify → spec → plan → implement → verify → PR → judge → merge) plus backlog-board-sync (mirrors plan tasks to branch-labeled Backlog cards), supporting project skills, MCP servers (GitHub, Context7 docs, chrome-devtools browser checks), and facts read directly from the repo.
 
-**Q: Why Superpowers instead of plain prompts or a custom framework?**
-A: Superpowers is installed as a project-local pi package and supplies composable, auto-triggered skills for brainstorming, planning, execution, TDD, code review and finishing a branch. That keeps the workflow in maintained skills rather than custom prompt files; plain prompts drift and are hard to audit, and a custom framework adds overhead for no gain. The Cloudflare security-audit skill remains separately vendored for the judge gate's packet and gate scripts, and framework package skills keep library guidance current.
+**Q: Why a custom workflow instead of plain prompts or an off-the-shelf framework?**
+A: The workflow is a small project-local pi extension plus one skill: it creates the branch before asking questions, pauses for spec/plan/local-test approval, delegates work to subagents, uses git worktrees for parallel tasks, updates Backlog cards with the branch label, and waits for the automatic judge before merging. It is explicit and auditable, with no extra framework overhead; the Cloudflare security-audit skill remains vendored for the judge gate's packet and gate scripts, and framework package skills keep library guidance current.
 
 **Q: What are MCP servers and why use them?**
 A: Standard tool connections for the agent: GitHub for issues/PRs/reviews, Context7 for current library docs, chrome-devtools for real browser checks. They keep the agent grounded in live systems and current docs instead of memory.

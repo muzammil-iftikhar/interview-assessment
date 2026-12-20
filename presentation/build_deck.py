@@ -153,16 +153,16 @@ text(s, 8.15, 6.30, 4.35, 0.3, [{"text": "Product view: items, tags and tag filt
 footer(s, 2)
 note(s, "0:30-1:20  Cover the app itself: it is a multi-user item tracker. Users log in, create and edit items with titles, descriptions and tags, delete items, and filter by tag. The frontend is React; the backend is FastAPI in Python; the database is PostgreSQL; everything runs locally in Docker Compose with Traefik. I started from the official FastAPI full-stack template, so auth, migrations, the generated API client and tests were already in place; the work is about the delivery workflow. Keep this to about 40 seconds.")
 
-# ---------------- Slide 3 — Superpowers workflow ----------------
+# ---------------- Slide 3 — Feature workflow ----------------
 s = prs.slides.add_slide(BLANK); bg(s, LIGHT)
-header(s, "WHAT WE WILL DEMO", "The Superpowers workflow", "brainstorming → writing-plans → executing-plans → TDD → code review → finish branch.")
+header(s, "WHAT WE WILL DEMO", "The feature workflow", "clarify → spec → plan → implement → verify → PR → judge → merge.")
 steps = [
-    ("1", "brainstorming", "Design spec", "Questions, trade-offs and an agreed design before code."),
-    ("2", "writing-plans", "Plan + cards", "One Backlog card per task, with criteria and dependencies."),
-    ("3", "executing-plans", "Build slices", "Subagent-driven work; parallel agents when independent."),
-    ("4", "TDD", "Tests first", "RED → GREEN → refactor; full suite and build each task."),
-    ("5", "code review", "Request review", "requesting-code-review against the plan; judge gate on PRs."),
-    ("6", "finish branch", "Ship", "Verify, merge/PR, local Docker deploy and smoke test."),
+    ("1", "/feature", "Branch + clarify", "Create feat branch first; ask questions unless told not to."),
+    ("2", "spec", "Spec approval", "Worker drafts spec; you review/edit and approve."),
+    ("3", "plan", "Plan + cards", "Sequential/parallel tasks; Backlog cards labeled by branch."),
+    ("4", "implement", "Subagent build", "Orchestrator delegates tasks; parallel work in worktrees."),
+    ("5", "verify", "Local test gate", "Docker rebuild, Playwright, Chrome DevTools; you test."),
+    ("6", "PR + judge", "Ship", "PR triggers Judge; REJECT → Changes Requested; ACCEPT → merge."),
 ]
 cw, gap = 1.855, 0.16
 for i, (num, cmd, h1, body) in enumerate(steps):
@@ -173,10 +173,10 @@ for i, (num, cmd, h1, body) in enumerate(steps):
     text(s, x + 0.18, 2.86, cw - 0.30, 0.30, [{"text": h1, "size": 11.3, "bold": True, "color": TEAL_DARK}])
     text(s, x + 0.18, 3.18, cw - 0.30, 1.45, [{"text": body, "size": 11.0, "color": MUTED, "line_spacing": 1.08}])
 box(s, 0.7, 5.05, 11.93, 1.10, PALE_TEAL, radius=0.1)
-text(s, 0.96, 5.23, 11.4, 0.30, [{"text": "Project-local pi package: git:github.com/obra/superpowers · skills auto-load · board sync in AGENTS.md", "size": 13, "bold": True, "color": TEAL_DARK}])
-text(s, 0.96, 5.60, 11.4, 0.30, [{"text": "Demoed live: Backlog.md kanban · subagents (scout, researcher, worker) · worktrees · MCP tool calls", "size": 12.5, "color": TEAL_DARK}])
+text(s, 0.96, 5.23, 11.4, 0.30, [{"text": "Project-local pi extension: /feature · skill: feature-workflow · Backlog cards labeled branch:<name>", "size": 13, "bold": True, "color": TEAL_DARK}])
+text(s, 0.96, 5.60, 11.4, 0.30, [{"text": "Demoed live: Backlog.md kanban · worker subagents · git worktrees · MCP tool calls", "size": 12.5, "color": TEAL_DARK}])
 footer(s, 3)
-note(s, "1:20-2:20  This is the Superpowers workflow used in the demo: brainstorming, writing-plans, executing-plans or subagent-driven-development, TDD, requesting-code-review, and finishing-a-development-branch. Point each step at its artifact: design and ADR; plan and the Backlog cards mirrored from it by backlog-board-sync; worktrees and commits; the 73 backend tests, 93% coverage, Playwright shards and CI; PR #1 review plus the judge gate; local Docker deploy and smoke check. Superpowers is installed as a project-local pi package and auto-triggers skills from natural language; there are no prompt templates in .pi/prompts/. Cards move In Progress → Review → Done via backlog CLI with commit/test comments.")
+note(s, "1:20-2:20  This is the feature workflow used in the demo. /feature creates the branch first, then clarifies unless told not to. A worker writes the spec; you review and approve it. A worker writes the plan; the orchestrator creates one Backlog card per task labeled with the feature branch. Implementation is delegated to worker subagents; parallel tasks use git worktrees and merge back into the feature branch. Verification rebuilds Docker, runs Playwright and Chrome DevTools, and pauses for your local test. Only after your approval does it open the PR; the GitHub Actions Judge runs automatically, rejects Critical/High findings into Changes Requested, or accepts and merges to master. The main session stays the orchestrator throughout.")
 
 # ---------------- Slide 4 — Architecture image ----------------
 s = prs.slides.add_slide(BLANK); bg(s, LIGHT)

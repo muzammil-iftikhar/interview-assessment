@@ -18,17 +18,17 @@ date: "Monday, 21 December 2026"
 
 # The agentic engineering process
 
-The repo uses the Superpowers workflow, installed as a project-local pi package in `.pi/settings.json` (`git:github.com/obra/superpowers`):
+The repo uses a project-local feature workflow: a pi extension plus skill in `.pi/` and `.agents/skills/feature-workflow/`:
 
-- `brainstorming`: turn the request into an agreed design with trade-offs.
-- `writing-plans`: split work into small tasks with exact paths and verification steps; mirror each task to a Backlog.md card.
-- `executing-plans` / `subagent-driven-development`: implement task by task; dispatch parallel subagents for independent tasks.
-- `test-driven-development`: RED → GREEN → REFACTOR for each task.
-- `requesting-code-review`: review against the plan; the read-only judge gate checks PRs.
-- `finishing-a-development-branch`: verify, merge or open a PR, deploy locally and smoke check.
+- `/feature <requirement>`: creates a feature branch from master first, then asks clarifying questions unless the requirement says not to.
+- **Spec**: a worker subagent writes the spec; you review, edit and approve it before planning.
+- **Plan**: a worker subagent splits tasks into sequential and parallel groups; the orchestrator creates Backlog cards labeled with the feature branch.
+- **Implement**: the orchestrator delegates each task to worker subagents; parallel tasks run in git worktrees and merge back into the feature branch.
+- **Verify**: local Docker rebuild, migrations, Playwright and Chrome DevTools smoke; you test locally before any PR.
+- **PR + judge**: the PR triggers the automatic read-only Judge workflow; REJECT moves cards to Changes Requested, ACCEPT merges and moves cards to Done.
 
 ::: notes
-(60 sec) This is the Superpowers workflow used in the demo: brainstorming, writing-plans, executing-plans or subagent-driven-development, TDD, requesting-code-review, then finishing-a-development-branch. Point each step at its artifact: design and ADR; the plan and Backlog cards mirrored from it; worktrees and commits; the 73 backend tests, 93% coverage, Playwright shards and CI; PR #1 review plus the judge gate; local Docker deploy and smoke check. Superpowers is installed as a project-local pi package; skills auto-trigger, with no prompt templates in .pi/prompts/. The project backlog-board-sync skill keeps one Backlog card per plan task moving through In Progress, Review and Done.
+(60 sec) This is the feature workflow used in the demo. The main pi session stays the orchestrator; spec, plan, implementation and verification are delegated to subagents. Start with /feature: it creates the branch before asking questions, then the spec is written and paused for your approval. After approval the plan is written, tasks are split into sequential or parallel work, and parallel tasks run in git worktrees before merging back. The orchestrator updates the Backlog board at every step, with every card labeled by feature branch. Local verification rebuilds Docker, runs Playwright and Chrome DevTools and pauses for your local test. Only after your approval does it open the PR; the GitHub Actions Judge runs automatically, rejects Critical/High findings into Changes Requested, or accepts and merges to master. Supporting skills include Cloudflare security-audit, library-skills, fastapi and sqlmodel.
 :::
 
 # Architecture

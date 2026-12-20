@@ -59,9 +59,10 @@ cd frontend && bunx playwright test --ui         # or: bun run test:ui
 
 ## Agentic workflow
 
-- Workflow skills come from Superpowers, installed as a project-local pi package in `.pi/settings.json` (`git:github.com/obra/superpowers`, cloned under `.pi/git/`). Skills auto-load: brainstorming -> writing-plans -> executing-plans / subagent-driven-development -> test-driven-development -> requesting-code-review -> finishing-a-development-branch. Superpowers plan tasks are mirrored to the Backlog.md board via the mandatory sync rule below.
-- Supporting project skills live in `.agents/skills/`: Cloudflare `security-audit` for the judge gate, `library-skills`, and symlinked package skills (`fastapi`, `sqlmodel`).
-- No `.pi/prompts/` slash commands. Describe the task naturally and let Superpowers trigger; name a skill explicitly if needed.
+- Project-local feature workflow: `.pi/extensions/feature-workflow.ts` provides `/feature <requirement>`. It creates a new branch from `master` first, then starts the workflow state in `.pi/workflow/`. Follow `.agents/skills/feature-workflow/SKILL.md` for every phase.
+- Phases: `clarify -> spec -> plan -> implement -> verify -> pr -> judge -> done`. Clarifying questions are skipped only when the requirement says `do not ask me clarifying questions`. The main session orchestrates; spec, planning, implementation and verification run in `worker` subagents. Parallel plan tasks use subagent worktrees and merge back into the feature branch.
+- Supporting project skills live in `.agents/skills/`: `feature-workflow`, `backlog-board-sync`, Cloudflare `security-audit` for the judge gate, `library-skills`, and symlinked package skills (`fastapi`, `sqlmodel`).
+- No `.pi/prompts/` slash commands and no Superpowers dependency.
 
 ## Backlog.md board
 
@@ -70,13 +71,13 @@ cd frontend && bunx playwright test --ui         # or: bun run test:ui
 - Multi-session rule: multiple `pi` sessions in tmux tabs + git worktrees. The consolidated board lives in the main checkout's `backlog/`; all sessions update it from the main checkout path.
 - Workers in worktrees never edit `backlog/`; one card per task; orchestrator owns merges.
 
-### Superpowers → Backlog sync (mandatory)
+### Feature workflow → Backlog sync (mandatory)
 
-- Superpowers plans live in `docs/superpowers/plans/` and specs in `docs/superpowers/specs/`. The Backlog.md board is the visible work board; follow `.agents/skills/backlog-board-sync/SKILL.md` whenever a plan is written, approved or executed.
-- Immediately after `writing-plans` saves/approves a plan: create **one Backlog card per plan task** via the `backlog` CLI in `Backlog`, with description, spec/plan references, acceptance criteria and dependencies. Report the card IDs.
-- During `executing-plans` / `subagent-driven-development`: move the current card to `In Progress` at task start, then `Review` when its tests/build pass and its commit exists (add a comment with commit SHA and test result). Never leave active work without an `In Progress` card.
-- PR/judge stages: `Judge Running` while the judge runs; `Changes Requested` on rejection; `Done` after final review/merge. Keep plan checkboxes and Backlog statuses in sync.
-- Run every `backlog` command from the **main checkout** `/home/muzammil/personal/interview/interview-assessment` (the directory running the live board), even if Superpowers creates a separate worktree for the feature. Never edit `backlog/` files directly; worktree workers report to the main session, which owns the board.
+- Feature workflow docs live in `docs/workflows/<slug>/spec.md` and `docs/workflows/<slug>/plan.md`. The Backlog.md board is the visible work board; follow `.agents/skills/backlog-board-sync/SKILL.md` whenever a plan is written, approved or executed.
+- Immediately after the plan is approved: create **one Backlog card per plan task** via the `backlog` CLI in `Backlog`, with description, spec/plan references, acceptance criteria, dependencies and label `branch:<feature-branch>`. Record the card IDs via `workflow_update`.
+- During implementation: move the current card to `In Progress` at task start, then `Review` when its tests/build pass and its commit exists (add a comment with commit SHA and test result). Never leave active work without an `In Progress` card.
+- PR/judge stages: `Judge Running` while the judge runs; `Changes Requested` on rejection; `Done` after merge and acceptance-criteria check. Keep plan checkboxes and Backlog statuses in sync.
+- Run every `backlog` command from the **main checkout** (the board checkout path injected in the workflow state; currently `/home/muzammil/personal/interview/interview-assessment`), even when a worktree is active. Never edit `backlog/` files directly; worktree workers report to the main session, which owns the board.
 
 ## Judge gate policy
 
@@ -90,7 +91,8 @@ cd frontend && bunx playwright test --ui         # or: bun run test:ui
 ## Autonomy and approvals
 
 - Agent may edit code/tests/docs and run local Docker commands in the sandbox.
-- Human approval is required to merge to `master` (after an `ACCEPT` verdict), delete data, or touch non-sandbox environments.
+- Feature workflow gates: explicit user approval is required for the spec, the plan, and local testing before opening a PR. After local approval, the workflow opens the PR; if the Judge verdict is `ACCEPT` (no Critical/High findings), the workflow auto-merges to `master` and moves cards to `Done`. `REJECT` stops and moves cards to `Changes Requested`.
+- Human approval is still required to delete data or touch non-sandbox environments.
 - Never commit secrets.
 
 ## Security and MCP
