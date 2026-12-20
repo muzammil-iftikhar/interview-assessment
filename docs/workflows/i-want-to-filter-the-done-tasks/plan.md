@@ -116,14 +116,14 @@ Execution order: backend route -> backend pytest coverage -> regenerate OpenAPI 
   - Do not modify `columns.tsx`, `AddItem.tsx`, `EditItem.tsx`, or status editing behavior.
 
 - **Acceptance criteria:**
-  - [ ] Status dropdown is rendered next to the tag input with accessible name `Filter by status` and options All / Pending / In Progress / Done.
-  - [ ] Default selection is All and no `status` query param is sent for All.
-  - [ ] Selecting a status sends the snake_case `status` param to `ItemsService.readItems` and includes it in the React Query key.
-  - [ ] Selecting a status clears the tag input; typing a non-empty tag resets status to All; the page never sends both params.
-  - [ ] Selecting All restores the unfiltered list without altering the tag.
-  - [ ] Empty state for an active status filter with no matches shows heading `No items match this status` and text `Try a different status or clear the filter`.
-  - [ ] Existing tag filter empty state and unfiltered empty state are unchanged.
-  - [ ] `cd frontend && bun run build && bun run lint` pass.
+  - [x] Status dropdown is rendered next to the tag input with accessible name `Filter by status` and options All / Pending / In Progress / Done.
+  - [x] Default selection is All and no `status` query param is sent for All.
+  - [x] Selecting a status sends the snake_case `status` param to `ItemsService.readItems` and includes it in the React Query key.
+  - [x] Selecting a status clears the tag input; typing a non-empty tag resets status to All; the page never sends both params.
+  - [x] Selecting All restores the unfiltered list without altering the tag.
+  - [x] Empty state for an active status filter with no matches shows heading `No items match this status` and text `Try a different status or clear the filter`.
+  - [x] Existing tag filter empty state and unfiltered empty state are unchanged.
+  - [x] `cd frontend && bun run build && bun run lint` pass.
 
 - **Tests to run / add:**
   - `cd frontend && bun run build && bun run lint`.
