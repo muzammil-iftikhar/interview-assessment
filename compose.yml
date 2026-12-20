@@ -32,7 +32,7 @@ services:
       - POSTGRES_DB=app
 
   backend:
-    image: ${BACKEND_IMAGE:-muuzii/interview-assessment:latest}
+    image: backend:latest
     depends_on:
       db:
         condition: service_healthy

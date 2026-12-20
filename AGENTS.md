@@ -59,14 +59,14 @@ cd frontend && bunx playwright test --ui         # or: bun run test:ui
 
 ## Agentic workflow
 
-- Project-local feature workflow: `.pi/extensions/feature-workflow.ts` provides `/feature --name <branch-name> <requirement>`. It creates `feat/<branch-name>` from `master` first, then starts the workflow state in `.pi/workflow/`. Follow `.agents/skills/feature-workflow/SKILL.md` for every phase.
-- Phases: `clarify -> spec -> plan -> implement -> verify -> pr -> judge -> ready -> done`. Clarifying questions are asked with the `ask_user_question` tool (one question per call) and skipped only when the requirement says `do not ask me clarifying questions`. The main session orchestrates; spec, planning, implementation and verification run in `worker` subagents. Parallel plan tasks use subagent worktrees and merge back into the feature branch.
+- Project-local feature workflow: `.pi/extensions/feature-workflow.ts` provides `/feature <requirement>`. It creates a new branch from `master` first, then starts the workflow state in `.pi/workflow/`. Follow `.agents/skills/feature-workflow/SKILL.md` for every phase.
+- Phases: `clarify -> spec -> plan -> implement -> verify -> pr -> judge -> done`. Clarifying questions are asked with the `ask_user_question` tool (one question per call) and skipped only when the requirement says `do not ask me clarifying questions`. The main session orchestrates; spec, planning, implementation and verification run in `worker` subagents. Parallel plan tasks use subagent worktrees and merge back into the feature branch.
 - Supporting project skills live in `.agents/skills/`: `feature-workflow`, `backlog-board-sync`, Cloudflare `security-audit` for the judge gate, `library-skills`, and symlinked package skills (`fastapi`, `sqlmodel`).
 - No `.pi/prompts/` slash commands and no Superpowers dependency.
 
 ## Backlog.md board
 
-- v2 CLI; data lives in `backlog/`. Columns: `Backlog`, `In Progress`, `Review`, `Judge Running`, `Ready to Merge`, `Changes Requested`, `Done`.
+- v2 CLI; data lives in `backlog/`. Columns: `Backlog`, `In Progress`, `Review`, `Judge Running`, `Changes Requested`, `Done`.
 - `backlog agent-instructions` — start here for Backlog work; `backlog <command> --help` — options; record changes via CLI only.
 - Multi-session rule: multiple `pi` sessions in tmux tabs + git worktrees. The consolidated board lives in the main checkout's `backlog/`; all sessions update it from the main checkout path.
 - Workers in worktrees never edit `backlog/`; one card per task; orchestrator owns merges.
@@ -76,7 +76,7 @@ cd frontend && bunx playwright test --ui         # or: bun run test:ui
 - Feature workflow docs live in `docs/workflows/<slug>/spec.md` and `docs/workflows/<slug>/plan.md`. The Backlog.md board is the visible work board; follow `.agents/skills/backlog-board-sync/SKILL.md` whenever a plan is written, approved or executed.
 - Immediately after the plan is approved: create **one Backlog card per plan task** via the `backlog` CLI in `Backlog`, with description, spec/plan references, acceptance criteria, dependencies and label `branch:<feature-branch>`. Record the card IDs via `workflow_update`.
 - During implementation: move the current card to `In Progress` at task start, then `Review` when its tests/build pass and its commit exists (add a comment with commit SHA and test result). Never leave active work without an `In Progress` card.
-- PR/judge stages: `Judge Running` while the judge runs; `Changes Requested` on rejection; `Ready to Merge` after ACCEPT (human lead merges); `Done` after merge and acceptance-criteria check. Keep plan checkboxes and Backlog statuses in sync.
+- PR/judge stages: `Judge Running` while the judge runs; `Changes Requested` on rejection; `Done` after merge and acceptance-criteria check. Keep plan checkboxes and Backlog statuses in sync.
 - Run every `backlog` command from the **main checkout** (the board checkout path injected in the workflow state; currently `/home/muzammil/personal/interview/interview-assessment`), even when a worktree is active. Never edit `backlog/` files directly; worktree workers report to the main session, which owns the board.
 
 ## Judge gate policy
@@ -91,7 +91,7 @@ cd frontend && bunx playwright test --ui         # or: bun run test:ui
 ## Autonomy and approvals
 
 - Agent may edit code/tests/docs and run local Docker commands in the sandbox.
-- Feature workflow gates: explicit user approval is required for the spec, the plan, and local testing before opening a PR. After local approval, the workflow opens the PR. If the Judge verdict is `ACCEPT` (no Critical/High findings), cards move to `Ready to Merge` and the workflow stops; a human lead clicks GitHub Merge. `REJECT` stops and moves cards to `Changes Requested`. After the human merge, cards move to `Done`; the publish workflow builds and pushes `muuzii/interview-assessment` to Docker Hub and the local watcher updates the stack.
+- Feature workflow gates: explicit user approval is required for the spec, the plan, and local testing before opening a PR. After local approval, the workflow opens the PR; if the Judge verdict is `ACCEPT` (no Critical/High findings), the workflow auto-merges to `master` and moves cards to `Done`. `REJECT` stops and moves cards to `Changes Requested`.
 - Human approval is still required to delete data or touch non-sandbox environments.
 - Never commit secrets.
 

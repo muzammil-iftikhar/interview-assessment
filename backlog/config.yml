@@ -1,6 +1,6 @@
 project_name: "Interview Assessment"
 default_status: "Backlog"
-statuses: ["Backlog", "In Progress", "Review", "Judge Running", "Ready to Merge", "Changes Requested", "Done"]
+statuses: ["Backlog", "In Progress", "Review", "Judge Running", "Changes Requested", "Done"]
 labels: []
 date_format: "yyyy-mm-dd"
 max_column_width: 20
