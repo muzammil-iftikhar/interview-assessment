@@ -27,6 +27,13 @@ import {
 } from "@/components/ui/form"
 import { Input } from "@/components/ui/input"
 import { LoadingButton } from "@/components/ui/loading-button"
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/components/ui/select"
 import useCustomToast from "@/hooks/useCustomToast"
 import { handleError } from "@/utils"
 
@@ -34,6 +41,9 @@ const formSchema = z.object({
   title: z.string().min(1, { message: "Title is required" }),
   description: z.string().optional(),
   tags: z.string().optional(),
+  status: z.enum(["pending", "done", "in_progress"], {
+    message: "Status is required",
+  }),
 })
 
 type FormData = z.infer<typeof formSchema>
@@ -65,6 +75,7 @@ const EditItem = ({ item, onSuccess }: EditItemProps) => {
       title: item.title,
       description: item.description ?? undefined,
       tags: ((item as ItemPublicWithTags).tags ?? []).join(", "),
+      status: item.status ?? "pending",
     },
   })
 
@@ -148,6 +159,29 @@ const EditItem = ({ item, onSuccess }: EditItemProps) => {
                         {...field}
                       />
                     </FormControl>
+                    <FormMessage />
+                  </FormItem>
+                )}
+              />
+
+              <FormField
+                control={form.control}
+                name="status"
+                render={({ field }) => (
+                  <FormItem>
+                    <FormLabel>Status</FormLabel>
+                    <Select value={field.value} onValueChange={field.onChange}>
+                      <FormControl>
+                        <SelectTrigger className="w-full">
+                          <SelectValue placeholder="Select status" />
+                        </SelectTrigger>
+                      </FormControl>
+                      <SelectContent>
+                        <SelectItem value="pending">Pending</SelectItem>
+                        <SelectItem value="done">Done</SelectItem>
+                        <SelectItem value="in_progress">In Progress</SelectItem>
+                      </SelectContent>
+                    </Select>
                     <FormMessage />
                   </FormItem>
                 )}

@@ -60,6 +60,7 @@ export type ItemCreate = {
      * Tags
      */
     tags?: Array<string>;
+    status?: ItemStatus;
 };
 
 /**
@@ -78,6 +79,7 @@ export type ItemPublic = {
      * Tags
      */
     tags?: Array<string>;
+    status?: ItemStatus;
     /**
      * Id
      */
@@ -91,6 +93,11 @@ export type ItemPublic = {
      */
     created_at?: string | null;
 };
+
+/**
+ * ItemStatus
+ */
+export type ItemStatus = 'pending' | 'done' | 'in_progress';
 
 /**
  * ItemUpdate
@@ -108,6 +115,7 @@ export type ItemUpdate = {
      * Tags
      */
     tags?: Array<string> | null;
+    status?: ItemStatus | null;
 };
 
 /**

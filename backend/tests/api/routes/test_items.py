@@ -1,11 +1,12 @@
 import uuid
 
+import pytest
 from fastapi.testclient import TestClient
 from sqlmodel import Session
 
 from app import crud
 from app.core.config import settings
-from app.models import Item, ItemCreate
+from app.models import Item, ItemCreate, ItemStatus
 from tests.utils.item import create_random_item
 from tests.utils.user import create_random_user
 from tests.utils.utils import random_lower_string
@@ -521,3 +522,182 @@ def test_read_items_filter_respects_owner_scoping(
         own_item["id"],
         str(other_item.id),
     }
+
+
+def _stored_status(db: Session, item_id: str) -> ItemStatus:
+    db.expire_all()
+    stored = db.get(Item, uuid.UUID(item_id))
+    assert stored is not None
+    return stored.status
+
+
+def test_create_item_defaults_status_to_pending(
+    client: TestClient, superuser_token_headers: dict[str, str], db: Session
+) -> None:
+    data = {"title": random_lower_string(), "description": "No status"}
+    response = client.post(
+        f"{settings.API_V1_STR}/items/",
+        headers=superuser_token_headers,
+        json=data,
+    )
+    assert response.status_code == 200
+    content = response.json()
+    assert content["status"] == "pending"
+    assert _stored_status(db, content["id"]) == ItemStatus.PENDING
+
+
+@pytest.mark.parametrize("status", ["done", "in_progress"])
+def test_create_item_with_status(
+    client: TestClient,
+    superuser_token_headers: dict[str, str],
+    db: Session,
+    status: str,
+) -> None:
+    data = {
+        "title": random_lower_string(),
+        "description": "With status",
+        "status": status,
+    }
+    response = client.post(
+        f"{settings.API_V1_STR}/items/",
+        headers=superuser_token_headers,
+        json=data,
+    )
+    assert response.status_code == 200
+    content = response.json()
+    assert content["status"] == status
+    assert _stored_status(db, content["id"]) == status
+
+
+def test_update_item_status_only(
+    client: TestClient, superuser_token_headers: dict[str, str], db: Session
+) -> None:
+    item = _create_item(client, superuser_token_headers, tags=[])
+    assert item["status"] == "pending"
+
+    for status in ("done", "in_progress"):
+        response = client.put(
+            f"{settings.API_V1_STR}/items/{item['id']}",
+            headers=superuser_token_headers,
+            json={"status": status},
+        )
+        assert response.status_code == 200
+        content = response.json()
+        assert content["status"] == status
+        assert content["title"] == item["title"]
+        assert _stored_status(db, item["id"]) == status
+
+        read_response = client.get(
+            f"{settings.API_V1_STR}/items/{item['id']}",
+            headers=superuser_token_headers,
+        )
+        assert read_response.status_code == 200
+        assert read_response.json()["status"] == status
+
+
+def test_update_item_without_status_preserves_status(
+    client: TestClient, superuser_token_headers: dict[str, str], db: Session
+) -> None:
+    item = _create_item(client, superuser_token_headers, tags=["keep"])
+    response = client.put(
+        f"{settings.API_V1_STR}/items/{item['id']}",
+        headers=superuser_token_headers,
+        json={"status": "in_progress"},
+    )
+    assert response.status_code == 200
+
+    response = client.put(
+        f"{settings.API_V1_STR}/items/{item['id']}",
+        headers=superuser_token_headers,
+        json={"title": "Updated title", "tags": ["updated"]},
+    )
+    assert response.status_code == 200
+    content = response.json()
+    assert content["title"] == "Updated title"
+    assert content["tags"] == ["updated"]
+    assert content["status"] == "in_progress"
+    assert _stored_status(db, item["id"]) == ItemStatus.IN_PROGRESS
+
+
+@pytest.mark.parametrize(
+    "invalid_status", ["invalid", "InProgress", "DONE", "inprogress"]
+)
+def test_update_item_rejects_invalid_status(
+    client: TestClient,
+    superuser_token_headers: dict[str, str],
+    db: Session,
+    invalid_status: str,
+) -> None:
+    item = _create_item(client, superuser_token_headers, tags=[])
+    response = client.put(
+        f"{settings.API_V1_STR}/items/{item['id']}",
+        headers=superuser_token_headers,
+        json={"status": invalid_status},
+    )
+    assert response.status_code == 422
+    assert _stored_status(db, item["id"]) == ItemStatus.PENDING
+
+    response = client.get(
+        f"{settings.API_V1_STR}/items/{item['id']}",
+        headers=superuser_token_headers,
+    )
+    assert response.status_code == 200
+    assert response.json()["status"] == "pending"
+
+
+def test_update_item_rejects_null_status(
+    client: TestClient, superuser_token_headers: dict[str, str], db: Session
+) -> None:
+    item = _create_item(client, superuser_token_headers, tags=[])
+    response = client.put(
+        f"{settings.API_V1_STR}/items/{item['id']}",
+        headers=superuser_token_headers,
+        json={"status": "done"},
+    )
+    assert response.status_code == 200
+
+    response = client.put(
+        f"{settings.API_V1_STR}/items/{item['id']}",
+        headers=superuser_token_headers,
+        json={"status": None},
+    )
+    assert response.status_code == 422
+    assert _stored_status(db, item["id"]) == ItemStatus.DONE
+
+    response = client.get(
+        f"{settings.API_V1_STR}/items/{item['id']}",
+        headers=superuser_token_headers,
+    )
+    assert response.status_code == 200
+    assert response.json()["status"] == "done"
+
+
+def test_update_item_status_permissions(
+    client: TestClient,
+    normal_user_token_headers: dict[str, str],
+    db: Session,
+) -> None:
+    own_item = _create_item(client, normal_user_token_headers, tags=[])
+    response = client.put(
+        f"{settings.API_V1_STR}/items/{own_item['id']}",
+        headers=normal_user_token_headers,
+        json={"status": "done"},
+    )
+    assert response.status_code == 200
+    assert response.json()["status"] == "done"
+    assert _stored_status(db, own_item["id"]) == ItemStatus.DONE
+
+    other_user = create_random_user(db)
+    other_item = crud.create_item(
+        session=db,
+        item_in=ItemCreate(title=random_lower_string(), description="other owner"),
+        owner_id=other_user.id,
+    )
+    response = client.put(
+        f"{settings.API_V1_STR}/items/{other_item.id}",
+        headers=normal_user_token_headers,
+        json={"status": "in_progress"},
+    )
+    assert response.status_code == 403
+    assert response.json()["detail"] == "Not enough permissions"
+    assert _stored_status(db, str(other_item.id)) == ItemStatus.PENDING
