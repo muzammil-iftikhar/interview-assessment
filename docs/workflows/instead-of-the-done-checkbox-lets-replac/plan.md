@@ -78,10 +78,10 @@ Execution order: backend model -> Alembic migration -> backend pytest coverage -
     7. Authorization check that a normal user cannot update another owner's item status (existing `403` behavior) and that owners can update their own status.
 
 - **Acceptance criteria:**
-  - [ ] All new status tests are added to `backend/tests/api/routes/test_items.py`.
-  - [ ] Existing tag, owner scoping, permission, pagination, and tag-filter tests still pass unchanged.
-  - [ ] Invalid and explicit-null status updates produce no database mutation.
-  - [ ] All backend tests pass with coverage.
+  - [x] All new status tests are added to `backend/tests/api/routes/test_items.py`.
+  - [x] Existing tag, owner scoping, permission, pagination, and tag-filter tests still pass unchanged.
+  - [x] Invalid and explicit-null status updates produce no database mutation.
+  - [x] All backend tests pass with coverage.
 
 - **Tests to run / add:**
   - Target the file first: `cd backend && uv run pytest tests/api/routes/test_items.py -q`.
