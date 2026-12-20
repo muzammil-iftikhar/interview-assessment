@@ -23,13 +23,13 @@ Execution order: backend model -> Alembic migration -> backend pytest coverage -
   - Invalid values are rejected by Pydantic enum validation before any DB write.
 
 - **Acceptance criteria:**
-  - [ ] `ItemStatus` exists with exactly the three required snake_case values.
-  - [ ] `ItemBase.status` defaults to `ItemStatus.PENDING`.
-  - [ ] `Item` has a non-null `status` column whose database default is `'pending'`.
-  - [ ] `POST /api/v1/items/` without `status` returns `"pending"`; valid explicit statuses are accepted.
-  - [ ] `ItemPublic` responses include `status`.
-  - [ ] `ItemUpdate` allows omitted `status`, accepts the three valid values, rejects invalid/case-mismatched values, and rejects explicit `null`.
-  - [ ] No handler changes are needed in `backend/app/api/routes/items.py`; existing scoping and tag filtering remain intact.
+  - [x] `ItemStatus` exists with exactly the three required snake_case values.
+  - [x] `ItemBase.status` defaults to `ItemStatus.PENDING`.
+  - [x] `Item` has a non-null `status` column whose database default is `'pending'`.
+  - [x] `POST /api/v1/items/` without `status` returns `"pending"`; valid explicit statuses are accepted.
+  - [x] `ItemPublic` responses include `status`.
+  - [x] `ItemUpdate` allows omitted `status`, accepts the three valid values, rejects invalid/case-mismatched values, and rejects explicit `null`.
+  - [x] No handler changes are needed in `backend/app/api/routes/items.py`; existing scoping and tag filtering remain intact.
 
 - **Tests to run / add:**
   - Run `cd backend && uv run python -c "from app.models import Item, ItemStatus, ItemCreate, ItemUpdate; assert ItemStatus.PENDING == 'pending'; assert ItemCreate(title='x').status == ItemStatus.PENDING"`.
