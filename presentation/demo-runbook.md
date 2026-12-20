@@ -37,14 +37,14 @@ git worktree list                                   # t1-backend, t2-frontend, t
 
 ## Showing the feature workflow in the demo
 
-The workflow is a project-local pi extension at `.pi/extensions/feature-workflow.ts` plus the skill `.agents/skills/feature-workflow/SKILL.md`. Start a feature with `/feature <requirement>`; the extension creates the branch from master first, writes state under `.pi/workflow/`, and injects the current phase into every turn. The main session stays the orchestrator; `worker` subagents do the spec, plan, implementation and verification work. In the talk, point at the artifact for each phase (about 60 seconds):
+The workflow is a project-local pi extension at `.pi/extensions/feature-workflow.ts` plus the skill `.agents/skills/feature-workflow/SKILL.md`. Start a feature with `/feature --name <branch-name> <requirement>`; the extension creates `feat/<branch-name>` from master first, writes state under `.pi/workflow/`, and injects the current phase into every turn. The main session stays the orchestrator; `worker` subagents do the spec, plan, implementation and verification work. In the talk, point at the artifact for each phase (about 60 seconds):
 
-1. **clarify**: `/feature` creates `feat/<slug>` and asks clarifying questions in one batch unless the requirement says `do not ask me clarifying questions`.
+1. **clarify**: `/feature --name <name>` creates `feat/<name>` and asks clarifying questions via `ask_user_question` unless the requirement says `do not ask me clarifying questions`.
 2. **spec**: a worker writes `docs/workflows/<slug>/spec.md`; you review/edit and explicitly approve before planning.
 3. **plan**: a worker writes `docs/workflows/<slug>/plan.md` with sequential/parallel tasks; the orchestrator creates one Backlog card per task with label `branch:<branch>` and records the card IDs.
 4. **implement**: the orchestrator delegates tasks to worker subagents; parallel tasks use `worktree: true` and their branches merge back into the feature branch. Cards move `Backlog → In Progress → Review` with commit/test comments.
 5. **verify**: a worker rebuilds Docker, runs migrations and Playwright, and smoke-tests with Chrome DevTools; the orchestrator gives you the local URL and waits for your approval.
-6. **PR + judge**: only after your local approval does it push and open the PR; the GitHub Actions Judge runs automatically, moves cards to `Judge Running`, then `Changes Requested` on REJECT or merges on ACCEPT and moves cards to `Done`.
+6. **PR + judge**: only after your local approval does it push and open the PR; the GitHub Actions Judge runs automatically, moves cards to `Judge Running`, then `Changes Requested` on REJECT or `Ready to Merge` on ACCEPT; a human lead clicks Merge, then the publish workflow pushes `muuzii/interview-assessment` to Docker Hub and the local watcher updates the stack.
 
 The Backlog CLI always runs from the main checkout (`/home/muzammil/personal/interview/interview-assessment`) so the live board at http://127.0.0.1:6420 updates even when work happens in a worktree. The judge workflow is `.github/workflows/judge.yml` and the policy is `docs/judge-policy.md`.
 

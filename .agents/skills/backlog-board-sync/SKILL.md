@@ -37,7 +37,8 @@ backlog task create "Task <id>: <title>" \
 
 - After PR opens: move cards to `Judge Running`.
 - Judge REJECT: move cards to `Changes Requested` and add the blocking findings as comments.
-- Judge ACCEPT + merge: check acceptance criteria (`backlog task edit <ID> --check-ac 1,2,...`), then move cards to `Done` (use `--force` only when intentionally waiving a criterion with a comment).
+- Judge ACCEPT: move cards to `Ready to Merge`; a human lead clicks GitHub Merge.
+- After the human merge: check acceptance criteria (`backlog task edit <ID> --check-ac 1,2,...`), then move cards to `Done` (use `--force` only when intentionally waiving a criterion with a comment).
 
 ## Rules
 

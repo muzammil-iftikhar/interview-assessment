@@ -157,12 +157,12 @@ note(s, "0:30-1:20  Cover the app itself: it is a multi-user item tracker. Users
 s = prs.slides.add_slide(BLANK); bg(s, LIGHT)
 header(s, "WHAT WE WILL DEMO", "The feature workflow", "clarify → spec → plan → implement → verify → PR → judge → merge.")
 steps = [
-    ("1", "/feature", "Branch + clarify", "Create feat branch first; ask questions unless told not to."),
+    ("1", "/feature --name", "Branch + clarify", "Create feat/<name>; ask questions unless told not to."),
     ("2", "spec", "Spec approval", "Worker drafts spec; you review/edit and approve."),
     ("3", "plan", "Plan + cards", "Sequential/parallel tasks; Backlog cards labeled by branch."),
     ("4", "implement", "Subagent build", "Orchestrator delegates tasks; parallel work in worktrees."),
     ("5", "verify", "Local test gate", "Docker rebuild, Playwright, Chrome DevTools; you test."),
-    ("6", "PR + judge", "Ship", "PR triggers Judge; REJECT → Changes Requested; ACCEPT → merge."),
+    ("6", "PR + judge", "Ship", "ACCEPT → Ready to Merge; lead merges; image publishes."),
 ]
 cw, gap = 1.855, 0.16
 for i, (num, cmd, h1, body) in enumerate(steps):
@@ -173,10 +173,10 @@ for i, (num, cmd, h1, body) in enumerate(steps):
     text(s, x + 0.18, 2.86, cw - 0.30, 0.30, [{"text": h1, "size": 11.3, "bold": True, "color": TEAL_DARK}])
     text(s, x + 0.18, 3.18, cw - 0.30, 1.45, [{"text": body, "size": 11.0, "color": MUTED, "line_spacing": 1.08}])
 box(s, 0.7, 5.05, 11.93, 1.10, PALE_TEAL, radius=0.1)
-text(s, 0.96, 5.23, 11.4, 0.30, [{"text": "Project-local pi extension: /feature · skill: feature-workflow · Backlog cards labeled branch:<name>", "size": 13, "bold": True, "color": TEAL_DARK}])
+text(s, 0.96, 5.23, 11.4, 0.30, [{"text": "Project-local pi extension: /feature --name <name> · skill: feature-workflow · cards labeled branch:<name>", "size": 13, "bold": True, "color": TEAL_DARK}])
 text(s, 0.96, 5.60, 11.4, 0.30, [{"text": "Demoed live: Backlog.md kanban · worker subagents · git worktrees · MCP tool calls", "size": 12.5, "color": TEAL_DARK}])
 footer(s, 3)
-note(s, "1:20-2:20  This is the feature workflow used in the demo. /feature creates the branch first, then clarifies unless told not to. A worker writes the spec; you review and approve it. A worker writes the plan; the orchestrator creates one Backlog card per task labeled with the feature branch. Implementation is delegated to worker subagents; parallel tasks use git worktrees and merge back into the feature branch. Verification rebuilds Docker, runs Playwright and Chrome DevTools, and pauses for your local test. Only after your approval does it open the PR; the GitHub Actions Judge runs automatically, rejects Critical/High findings into Changes Requested, or accepts and merges to master. The main session stays the orchestrator throughout.")
+note(s, "1:20-2:20  This is the feature workflow used in the demo. /feature --name creates feat/<name> first, then clarifies unless told not to. A worker writes the spec; you review and approve it. A worker writes the plan; the orchestrator creates one Backlog card per task labeled with the feature branch. Implementation is delegated to worker subagents; parallel tasks use git worktrees and merge back into the feature branch. Verification rebuilds Docker, runs Playwright and Chrome DevTools, and pauses for your local test. Only after your approval does it open the PR; the GitHub Actions Judge runs automatically, rejects Critical/High findings into Changes Requested, or accepts and moves cards to Ready to Merge for a human lead to merge. On merge, the publish workflow pushes muuzii/interview-assessment to Docker Hub and the local watcher updates the stack. The main session stays the orchestrator throughout.")
 
 # ---------------- Slide 4 — Architecture image ----------------
 s = prs.slides.add_slide(BLANK); bg(s, LIGHT)

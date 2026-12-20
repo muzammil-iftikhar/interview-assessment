@@ -25,7 +25,7 @@ Run of show: 0–2 min problem framing/strategy · 2–7 min working flow descri
 - Three parallel worker agents in isolated git worktrees (backend, frontend, ops) with disjoint ownership and no shared edits; the orchestrator owns integration, client regeneration, tests and the board.
 
 **1:15–2:00 — Agent tooling and context.**
-- Project-local feature workflow: `.pi/extensions/feature-workflow.ts` provides `/feature <requirement>` and a project skill drives clarify → spec → plan → implement → verify → PR → judge → merge; the orchestrator delegates work to subagents, uses worktrees for parallel tasks, mirrors each plan task to a Backlog.md card labeled with the feature branch, and pauses for spec, plan and local-test approval; Cloudflare security-audit and framework package skills live in `.agents/skills/`.
+- Project-local feature workflow: `.pi/extensions/feature-workflow.ts` provides `/feature --name <branch-name> <requirement>` and a project skill drives clarify → spec → plan → implement → verify → PR → judge → Ready to Merge → human merge + image publish; the orchestrator delegates work to subagents, uses worktrees for parallel tasks, mirrors each plan task to a Backlog.md card labeled with the feature branch, and pauses for spec, plan and local-test approval; Cloudflare security-audit and framework package skills live in `.agents/skills/`.
 - Context layering: project guide (scope, commands, approvals, security), spec/ADR, board cards with acceptance criteria, skills, and facts read from the repo.
 - MCP servers: GitHub (issues/PRs/reviews), Context7 (current library docs), chrome-devtools (browser checks). Read-only scouts for recon; read-only judge for review.
 
