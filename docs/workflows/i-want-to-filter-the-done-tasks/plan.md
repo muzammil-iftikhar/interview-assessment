@@ -147,9 +147,9 @@ Execution order: backend route -> backend pytest coverage -> regenerate OpenAPI 
   - Reuse the existing per-suite auth setup and item creation helpers in the spec.
 
 - **Acceptance criteria:**
-  - [ ] New tests cover all five scenarios above under the existing authentication setup.
-  - [ ] Tests use accessible selectors (e.g. `Filter by status` and `Filter by tag`).
-  - [ ] Existing tests in `frontend/tests/items.spec.ts` still pass.
+  - [x] New tests cover all five scenarios above under the existing authentication setup.
+  - [x] Tests use accessible selectors (e.g. `Filter by status` and `Filter by tag`).
+  - [x] Existing tests in `frontend/tests/items.spec.ts` still pass.
 
 - **Tests to run / add:**
   - Start the stack (e.g. `docker compose run --rm backend bash scripts/prestart.sh` then `docker compose up -d --wait backend`, frontend on `http://localhost:5173`).
