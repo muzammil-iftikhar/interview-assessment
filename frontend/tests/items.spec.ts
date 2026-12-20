@@ -1,4 +1,4 @@
-import { expect, test } from "@playwright/test"
+import { expect, type Page, test } from "@playwright/test"
 import { createUser } from "./utils/privateApi"
 import {
   randomEmail,
@@ -148,6 +148,100 @@ test.describe("Items management", () => {
       await filter.fill("")
       await expect(page.getByText(itemA.title)).toBeVisible()
       await expect(page.getByText(itemB.title)).toBeVisible()
+    })
+  })
+
+  test.describe("Status", () => {
+    const createItem = async (page: Page) => {
+      const title = randomItemTitle()
+      await page.getByRole("button", { name: "Add Item" }).click()
+      await page.getByLabel("Title").fill(title)
+      await page.getByRole("button", { name: "Save" }).click()
+      await expect(page.getByText("Item created successfully")).toBeVisible()
+      await expect(page.getByRole("dialog")).not.toBeVisible()
+      const row = page.getByRole("row").filter({ hasText: title })
+      await expect(row).toBeVisible()
+      return { title, row }
+    }
+
+    test("New item row shows Pending status by default", async ({ page }) => {
+      const { title, row } = await createItem(page)
+
+      await expect(
+        row.getByRole("combobox", { name: `Status for ${title}` }),
+      ).toHaveText("Pending")
+    })
+
+    test("Inline status dropdown changes to Done and persists after reload", async ({
+      page,
+    }) => {
+      const { title, row } = await createItem(page)
+      const statusSelect = row.getByRole("combobox", {
+        name: `Status for ${title}`,
+      })
+
+      await statusSelect.click()
+      await page.getByRole("option", { name: "Done" }).click()
+
+      await expect(statusSelect).toHaveText("Done")
+
+      await page.reload()
+      const reloadedRow = page.getByRole("row").filter({ hasText: title })
+      await expect(
+        reloadedRow.getByRole("combobox", { name: `Status for ${title}` }),
+      ).toHaveText("Done")
+    })
+
+    test("Inline status dropdown changes to In Progress", async ({ page }) => {
+      const { title, row } = await createItem(page)
+      const statusSelect = row.getByRole("combobox", {
+        name: `Status for ${title}`,
+      })
+
+      await statusSelect.click()
+      await page.getByRole("option", { name: "In Progress" }).click()
+
+      await expect(statusSelect).toHaveText("In Progress")
+    })
+
+    test("Edit Item dialog updates status and closes", async ({ page }) => {
+      const { title, row } = await createItem(page)
+
+      await row.getByRole("button").last().click()
+      await page.getByRole("menuitem", { name: "Edit Item" }).click()
+
+      const dialog = page.getByRole("dialog")
+      const dialogStatus = dialog.getByRole("combobox", { name: "Status" })
+      await expect(dialogStatus).toHaveText("Pending")
+
+      await dialogStatus.click()
+      await page.getByRole("option", { name: "Done" }).click()
+      await page.getByRole("button", { name: "Save" }).click()
+
+      await expect(page.getByText("Item updated successfully")).toBeVisible()
+      await expect(dialog).not.toBeVisible()
+      await expect(
+        row.getByRole("combobox", { name: `Status for ${title}` }),
+      ).toHaveText("Done")
+
+      await row.getByRole("button").last().click()
+      await page.getByRole("menuitem", { name: "Edit Item" }).click()
+      const dialogStatusAgain = page
+        .getByRole("dialog")
+        .getByRole("combobox", { name: "Status" })
+      await expect(dialogStatusAgain).toHaveText("Done")
+
+      await dialogStatusAgain.click()
+      await page.getByRole("option", { name: "In Progress" }).click()
+      await page.getByRole("button", { name: "Save" }).click()
+
+      await expect(
+        page.getByText("Item updated successfully").last(),
+      ).toBeVisible()
+      await expect(page.getByRole("dialog")).not.toBeVisible()
+      await expect(
+        row.getByRole("combobox", { name: `Status for ${title}` }),
+      ).toHaveText("In Progress")
     })
   })
 
