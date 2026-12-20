@@ -6,7 +6,15 @@ from sqlalchemy import text
 from sqlmodel import col, func, select
 
 from app.api.deps import CurrentUser, SessionDep
-from app.models import Item, ItemCreate, ItemPublic, ItemsPublic, ItemUpdate, Message
+from app.models import (
+    Item,
+    ItemCreate,
+    ItemPublic,
+    ItemsPublic,
+    ItemStatus,
+    ItemUpdate,
+    Message,
+)
 
 router = APIRouter(prefix="/items", tags=["items"])
 
@@ -18,6 +26,7 @@ def read_items(
     skip: int = 0,
     limit: int = 100,
     tag: str | None = None,
+    status: ItemStatus | None = None,
 ) -> Any:
     """
     Retrieve items.
@@ -30,6 +39,9 @@ def read_items(
         tag_filter = text(f"'{normalized_tag}' = ANY(tags)")
         count_statement = count_statement.where(tag_filter)
         statement = statement.where(tag_filter)
+    if status is not None:
+        count_statement = count_statement.where(Item.status == status)
+        statement = statement.where(Item.status == status)
     if not current_user.is_superuser:
         count_statement = count_statement.where(Item.owner_id == current_user.id)
         statement = statement.where(Item.owner_id == current_user.id)
