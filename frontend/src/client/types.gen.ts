@@ -808,6 +808,10 @@ export type itemsReadItemsData = {
          * Tag
          */
         tag?: string | null;
+        /**
+         * Status
+         */
+        status?: ItemStatus | null;
     };
     url: '/api/v1/items/';
 };
