@@ -97,5 +97,6 @@ The extension injects the current branch and phase in `<FEATURE_WORKFLOW_STATE>`
 ## Phase 8: ready (human merge)
 
 - Wait for the user to confirm the PR is merged (or verify `gh pr view <pr> --json state,mergedAt` shows `MERGED`).
-- Switch to master and pull: `git switch master && git pull --ff-only`.
-- Check each card's acceptance criteria (`backlog task edit <ID> --check-ac ...`), move cards to `Done`, call `workflow_update({ phase: "done" })`, and summarize the result.
+- While still on the feature branch, check each card's acceptance criteria (`backlog task edit <ID> --check-ac ...`), move cards to `Done`, and call `workflow_update({ phase: "done" })`.
+- Then switch to master and pull: `git switch master && git pull --ff-only`.
+- Summarize the result.

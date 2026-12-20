@@ -44,7 +44,7 @@ The workflow is a project-local pi extension at `.pi/extensions/feature-workflow
 3. **plan**: a worker writes `docs/workflows/<slug>/plan.md` with sequential/parallel tasks; the orchestrator creates one Backlog card per task with label `branch:<branch>` and records the card IDs.
 4. **implement**: the orchestrator delegates tasks to worker subagents; parallel tasks use `worktree: true` and their branches merge back into the feature branch. Cards move `Backlog → In Progress → Review` with commit/test comments.
 5. **verify**: a worker rebuilds Docker, runs migrations and Playwright, and smoke-tests with Chrome DevTools; the orchestrator gives you the local URL and waits for your approval.
-6. **PR + judge**: only after your local approval does it push and open the PR; the GitHub Actions Judge runs automatically, moves cards to `Judge Running`, then `Changes Requested` on REJECT or `Ready to Merge` on ACCEPT; a human lead clicks Merge, then the publish workflow pushes `muuzii/interview-assessment` to Docker Hub and the local watcher updates the stack.
+6. **PR + judge**: only after your local approval does it push and open the PR; the GitHub Actions Judge runs automatically, moves cards to `Judge Running`, then `Changes Requested` on REJECT or `Ready to Merge` on ACCEPT; a human lead clicks Merge, then the publish workflow pushes `muuzii/interview-assessment` to Docker Hub; local stack update is requested from the pi agent.
 
 The Backlog CLI always runs from the main checkout (`/home/muzammil/personal/interview/interview-assessment`) so the live board at http://127.0.0.1:6420 updates even when work happens in a worktree. The judge workflow is `.github/workflows/judge.yml` and the policy is `docs/judge-policy.md`.
 

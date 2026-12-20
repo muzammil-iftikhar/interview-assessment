@@ -1,13 +1,17 @@
 name: Publish image
 
 on:
-  workflow_run:
+  workflow_run: # zizmor: ignore[dangerous-triggers] -- runs only after Judge success on master and checks out the merged master commit, not PR code
     workflows: ["Judge"]
     types: [completed]
     branches: [master]
 
 permissions:
   contents: read
+
+concurrency:
+  group: publish-image-master
+  cancel-in-progress: false
 
 jobs:
   publish:
@@ -34,16 +38,28 @@ jobs:
           fi
       - name: Checkout merged commit
         if: steps.creds.outputs.skip != 'true'
-        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1 # zizmor: ignore[untrusted-checkout] -- checks out the merged master commit after a successful Judge run
         with:
           ref: ${{ github.event.workflow_run.head_sha }}
           fetch-depth: 0
           persist-credentials: false
-      - name: Log in to Docker Hub
+      - name: Verify commit is current master
+        id: current
         if: steps.creds.outputs.skip != 'true'
+        run: |
+          set -euo pipefail
+          git fetch --quiet origin master
+          if [ "$(git rev-parse HEAD)" != "$(git rev-parse origin/master)" ]; then
+            echo "::warning::Commit is no longer current master; skipping publish."
+            echo "skip=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "skip=false" >> "$GITHUB_OUTPUT"
+          fi
+      - name: Log in to Docker Hub
+        if: steps.creds.outputs.skip != 'true' && steps.current.outputs.skip != 'true'
         run: printf '%s' "$DOCKERHUB_TOKEN" | docker login --username "$DOCKERHUB_USERNAME" --password-stdin
       - name: Build and push image
-        if: steps.creds.outputs.skip != 'true'
+        if: steps.creds.outputs.skip != 'true' && steps.current.outputs.skip != 'true'
         env:
           SHA: ${{ github.event.workflow_run.head_sha }}
         run: |

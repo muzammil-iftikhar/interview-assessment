@@ -91,7 +91,7 @@ cd frontend && bunx playwright test --ui         # or: bun run test:ui
 ## Autonomy and approvals
 
 - Agent may edit code/tests/docs and run local Docker commands in the sandbox.
-- Feature workflow gates: explicit user approval is required for the spec, the plan, and local testing before opening a PR. After local approval, the workflow opens the PR. If the Judge verdict is `ACCEPT` (no Critical/High findings), cards move to `Ready to Merge` and the workflow stops; a human lead clicks GitHub Merge. `REJECT` stops and moves cards to `Changes Requested`. After the human merge, cards move to `Done`; the publish workflow builds and pushes `muuzii/interview-assessment` to Docker Hub and the local watcher updates the stack.
+- Feature workflow gates: explicit user approval is required for the spec, the plan, and local testing before opening a PR. After local approval, the workflow opens the PR. If the Judge verdict is `ACCEPT` (no Critical/High findings), cards move to `Ready to Merge` and the workflow stops; a human lead clicks GitHub Merge. `REJECT` stops and moves cards to `Changes Requested`. After the human merge, cards move to `Done`; the publish workflow builds and pushes `muuzii/interview-assessment` to Docker Hub. Local stack updates are requested manually from the pi agent after the image is published.
 - Human approval is still required to delete data or touch non-sandbox environments.
 - Never commit secrets.
 
