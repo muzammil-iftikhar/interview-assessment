@@ -50,10 +50,10 @@ Execution order: backend model -> Alembic migration -> backend pytest coverage -
   - In `downgrade()`, call `op.drop_column('item', 'status')`.
 
 - **Acceptance criteria:**
-  - [ ] Only one Alembic head exists and its revision chain follows `8f3c2a1b9d4e`.
-  - [ ] Upgrading a database that already contains items adds `status` and existing rows read `pending`.
-  - [ ] Downgrade drops `status`; re-upgrade restores the column and default.
-  - [ ] Existing tags migration is unchanged.
+  - [x] Only one Alembic head exists and its revision chain follows `8f3c2a1b9d4e`.
+  - [x] Upgrading a database that already contains items adds `status` and existing rows read `pending`.
+  - [x] Downgrade drops `status`; re-upgrade restores the column and default.
+  - [x] Existing tags migration is unchanged.
 
 - **Tests to run / add:**
   - Check heads: `cd backend && uv run alembic heads`.
