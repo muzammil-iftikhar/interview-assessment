@@ -59,9 +59,9 @@ Execution order: backend route -> backend pytest coverage -> regenerate OpenAPI 
   - Follow the existing fixtures/helpers and style in the file (e.g. the tag filter tests) rather than adding new test infrastructure.
 
 - **Acceptance criteria:**
-  - [ ] New tests cover all nine scenarios above in `backend/tests/api/routes/test_items.py`.
-  - [ ] Existing tag, owner scoping, permission, pagination, and status-field tests still pass unchanged.
-  - [ ] Full backend suite passes with coverage.
+  - [x] New tests cover all nine scenarios above in `backend/tests/api/routes/test_items.py`.
+  - [x] Existing tag, owner scoping, permission, pagination, and status-field tests still pass unchanged.
+  - [x] Full backend suite passes with coverage.
 
 - **Tests to run / add:**
   - Targeted: `cd backend && uv run pytest tests/api/routes/test_items.py -q` (with DB available).
