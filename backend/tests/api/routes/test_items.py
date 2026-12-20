@@ -8,7 +8,7 @@ from app import crud
 from app.core.config import settings
 from app.models import Item, ItemCreate, ItemStatus
 from tests.utils.item import create_random_item
-from tests.utils.user import create_random_user
+from tests.utils.user import authentication_token_from_email, create_random_user
 from tests.utils.utils import random_lower_string
 
 
@@ -175,12 +175,15 @@ def _create_item(
     *,
     tags: list[str],
     title: str | None = None,
+    status: str | None = None,
 ) -> dict:
-    data = {
+    data: dict = {
         "title": title or random_lower_string(),
         "description": "Tagged item",
         "tags": tags,
     }
+    if status is not None:
+        data["status"] = status
     response = client.post(
         f"{settings.API_V1_STR}/items/",
         headers=headers,
@@ -701,3 +704,205 @@ def test_update_item_status_permissions(
     assert response.status_code == 403
     assert response.json()["detail"] == "Not enough permissions"
     assert _stored_status(db, str(other_item.id)) == ItemStatus.PENDING
+
+
+def _create_user_headers(client: TestClient, db: Session) -> dict[str, str]:
+    user = create_random_user(db)
+    return authentication_token_from_email(client=client, email=user.email, db=db)
+
+
+@pytest.mark.parametrize("status", ["pending", "in_progress", "done"])
+def test_read_items_filter_by_status(
+    client: TestClient, db: Session, status: str
+) -> None:
+    headers = _create_user_headers(client, db)
+    created = {
+        item_status: _create_item(client, headers, tags=[], status=item_status)
+        for item_status in ("pending", "in_progress", "done")
+    }
+
+    response = client.get(
+        f"{settings.API_V1_STR}/items/",
+        headers=headers,
+        params={"status": status},
+    )
+    assert response.status_code == 200
+    content = response.json()
+    assert content["count"] == 1
+    assert [item["id"] for item in content["data"]] == [created[status]["id"]]
+    assert all(item["status"] == status for item in content["data"])
+
+
+@pytest.mark.parametrize("invalid_status", ["invalid", "InProgress", "DONE"])
+def test_read_items_filter_rejects_invalid_status(
+    client: TestClient, superuser_token_headers: dict[str, str], invalid_status: str
+) -> None:
+    response = client.get(
+        f"{settings.API_V1_STR}/items/",
+        headers=superuser_token_headers,
+        params={"status": invalid_status},
+    )
+    assert response.status_code == 422
+
+
+def test_read_items_omitting_status_returns_all(
+    client: TestClient, db: Session
+) -> None:
+    headers = _create_user_headers(client, db)
+    created_ids = {
+        _create_item(client, headers, tags=[], status=status)["id"]
+        for status in ("pending", "in_progress", "done")
+    }
+
+    response = client.get(
+        f"{settings.API_V1_STR}/items/",
+        headers=headers,
+    )
+    assert response.status_code == 200
+    content = response.json()
+    assert content["count"] == 3
+    assert {item["id"] for item in content["data"]} == created_ids
+
+
+def test_read_items_filter_by_status_and_tag(client: TestClient, db: Session) -> None:
+    headers = _create_user_headers(client, db)
+    tag = f"status-tag-{uuid.uuid4().hex}"
+    done_matching = _create_item(client, headers, tags=[tag], status="done")
+    done_other_tag = _create_item(
+        client, headers, tags=[f"other-{uuid.uuid4().hex}"], status="done"
+    )
+    pending_matching = _create_item(client, headers, tags=[tag], status="pending")
+
+    combined = client.get(
+        f"{settings.API_V1_STR}/items/",
+        headers=headers,
+        params={"status": "done", "tag": tag},
+    )
+    assert combined.status_code == 200
+    combined_content = combined.json()
+    assert combined_content["count"] == 1
+    assert [item["id"] for item in combined_content["data"]] == [done_matching["id"]]
+
+    tag_only = client.get(
+        f"{settings.API_V1_STR}/items/",
+        headers=headers,
+        params={"tag": tag},
+    )
+    assert tag_only.status_code == 200
+    tag_only_content = tag_only.json()
+    assert tag_only_content["count"] == 2
+    assert {item["id"] for item in tag_only_content["data"]} == {
+        done_matching["id"],
+        pending_matching["id"],
+    }
+    assert done_other_tag["id"] not in {item["id"] for item in tag_only_content["data"]}
+
+    status_only = client.get(
+        f"{settings.API_V1_STR}/items/",
+        headers=headers,
+        params={"status": "done"},
+    )
+    assert status_only.status_code == 200
+    status_only_content = status_only.json()
+    assert status_only_content["count"] == 2
+    assert {item["id"] for item in status_only_content["data"]} == {
+        done_matching["id"],
+        done_other_tag["id"],
+    }
+    assert pending_matching["id"] not in {
+        item["id"] for item in status_only_content["data"]
+    }
+
+
+def test_read_items_filter_by_status_respects_owner_scoping(
+    client: TestClient, db: Session
+) -> None:
+    own_headers = _create_user_headers(client, db)
+    other_headers = _create_user_headers(client, db)
+    own_done = _create_item(client, own_headers, tags=[], status="done")
+    own_pending = _create_item(client, own_headers, tags=[], status="pending")
+    other_done = _create_item(client, other_headers, tags=[], status="done")
+
+    response = client.get(
+        f"{settings.API_V1_STR}/items/",
+        headers=own_headers,
+        params={"status": "done"},
+    )
+    assert response.status_code == 200
+    content = response.json()
+    assert content["count"] == 1
+    returned_ids = [item["id"] for item in content["data"]]
+    assert returned_ids == [own_done["id"]]
+    assert other_done["id"] not in returned_ids
+    assert own_pending["id"] not in returned_ids
+
+
+def test_read_items_filter_by_status_superuser_scoping(
+    client: TestClient,
+    superuser_token_headers: dict[str, str],
+    db: Session,
+) -> None:
+    baseline = client.get(
+        f"{settings.API_V1_STR}/items/",
+        headers=superuser_token_headers,
+        params={"status": "done", "limit": 1000},
+    )
+    assert baseline.status_code == 200
+    baseline_content = baseline.json()
+    baseline_ids = {item["id"] for item in baseline_content["data"]}
+
+    first_headers = _create_user_headers(client, db)
+    second_headers = _create_user_headers(client, db)
+    first_done = _create_item(client, first_headers, tags=[], status="done")
+    second_done = _create_item(client, second_headers, tags=[], status="done")
+    pending = _create_item(client, first_headers, tags=[], status="pending")
+
+    response = client.get(
+        f"{settings.API_V1_STR}/items/",
+        headers=superuser_token_headers,
+        params={"status": "done", "limit": 1000},
+    )
+    assert response.status_code == 200
+    content = response.json()
+    assert content["count"] == baseline_content["count"] + 2
+    returned_ids = {item["id"] for item in content["data"]}
+    assert returned_ids == baseline_ids | {first_done["id"], second_done["id"]}
+    assert pending["id"] not in returned_ids
+    assert all(item["status"] == "done" for item in content["data"])
+
+
+def test_read_items_filter_by_status_paginates_and_counts(
+    client: TestClient, db: Session
+) -> None:
+    headers = _create_user_headers(client, db)
+    done_ids = {
+        _create_item(client, headers, tags=[], status="done")["id"] for _ in range(3)
+    }
+    pending = _create_item(client, headers, tags=[], status="pending")
+
+    first = client.get(
+        f"{settings.API_V1_STR}/items/",
+        headers=headers,
+        params={"status": "done", "skip": 0, "limit": 2},
+    )
+    assert first.status_code == 200
+    first_content = first.json()
+    assert first_content["count"] == 3
+    assert len(first_content["data"]) == 2
+    first_ids = {item["id"] for item in first_content["data"]}
+    assert first_ids <= done_ids
+
+    second = client.get(
+        f"{settings.API_V1_STR}/items/",
+        headers=headers,
+        params={"status": "done", "skip": 2, "limit": 2},
+    )
+    assert second.status_code == 200
+    second_content = second.json()
+    assert second_content["count"] == 3
+    assert len(second_content["data"]) == 1
+    second_ids = {item["id"] for item in second_content["data"]}
+    assert second_ids <= done_ids
+    assert first_ids.isdisjoint(second_ids)
+    assert first_ids | second_ids == done_ids
+    assert pending["id"] not in first_ids | second_ids

@@ -6,7 +6,7 @@ import {
   randomItemTitle,
   randomPassword,
 } from "./utils/random"
-import { logInUser } from "./utils/user"
+import { logInUser, logOutUser } from "./utils/user"
 
 test("Items page is accessible and shows correct title", async ({ page }) => {
   await page.goto("/items")
@@ -244,6 +244,147 @@ test.describe("Items management", () => {
       await expect(
         row.getByRole("combobox", { name: `Status for ${title}` }),
       ).toHaveText("In Progress")
+    })
+  })
+
+  test.describe("Status filter", () => {
+    const createItemWithStatus = async (
+      page: Page,
+      status?: "Pending" | "In Progress" | "Done",
+    ) => {
+      const title = randomItemTitle()
+      await page.getByRole("button", { name: "Add Item" }).click()
+      await page.getByLabel("Title").fill(title)
+      await page.getByRole("button", { name: "Save" }).click()
+      await expect(
+        page.getByText("Item created successfully").first(),
+      ).toBeVisible()
+      await expect(page.getByRole("dialog")).not.toBeVisible()
+      const row = page.getByRole("row").filter({ hasText: title })
+      await expect(row).toBeVisible()
+
+      if (status && status !== "Pending") {
+        const rowStatus = row.getByRole("combobox", {
+          name: `Status for ${title}`,
+        })
+        await rowStatus.click()
+        await page.getByRole("option", { name: status }).click()
+        await expect(rowStatus).toHaveText(status)
+      }
+
+      return { title, row }
+    }
+
+    const selectStatus = async (
+      page: Page,
+      status: "All" | "Pending" | "In Progress" | "Done",
+    ) => {
+      await page.getByLabel("Filter by status").click()
+      await page.getByRole("option", { name: status }).click()
+    }
+
+    test("Status dropdown defaults to All and filters Done items", async ({
+      page,
+    }) => {
+      const pending = await createItemWithStatus(page, "Pending")
+      const inProgress = await createItemWithStatus(page, "In Progress")
+      const done = await createItemWithStatus(page, "Done")
+
+      const statusFilter = page.getByLabel("Filter by status")
+      await expect(statusFilter).toHaveText("All")
+
+      await selectStatus(page, "Done")
+
+      await expect(statusFilter).toHaveText("Done")
+      await expect(page.getByText(done.title)).toBeVisible()
+      await expect(page.getByText(pending.title)).not.toBeVisible()
+      await expect(page.getByText(inProgress.title)).not.toBeVisible()
+    })
+
+    test("Status dropdown filters Pending and In Progress items", async ({
+      page,
+    }) => {
+      const pending = await createItemWithStatus(page, "Pending")
+      const inProgress = await createItemWithStatus(page, "In Progress")
+      const done = await createItemWithStatus(page, "Done")
+
+      await selectStatus(page, "Pending")
+      await expect(page.getByText(pending.title)).toBeVisible()
+      await expect(page.getByText(inProgress.title)).not.toBeVisible()
+      await expect(page.getByText(done.title)).not.toBeVisible()
+
+      await selectStatus(page, "In Progress")
+      await expect(page.getByText(inProgress.title)).toBeVisible()
+      await expect(page.getByText(pending.title)).not.toBeVisible()
+      await expect(page.getByText(done.title)).not.toBeVisible()
+    })
+
+    test("Status and tag filters are mutually exclusive", async ({ page }) => {
+      const tag = `tag-${Math.random().toString(36).substring(2, 8)}`
+      const title = randomItemTitle()
+      await page.getByRole("button", { name: "Add Item" }).click()
+      await page.getByLabel("Title").fill(title)
+      await page.getByLabel("Tags").fill(tag)
+      await page.getByRole("button", { name: "Save" }).click()
+      await expect(
+        page.getByText("Item created successfully").first(),
+      ).toBeVisible()
+      await expect(page.getByRole("dialog")).not.toBeVisible()
+
+      const tagFilter = page.getByLabel("Filter by tag")
+      const statusFilter = page.getByLabel("Filter by status")
+
+      await tagFilter.fill(tag)
+      await expect(statusFilter).toHaveText("All")
+      await expect(page.getByText(title)).toBeVisible()
+
+      await selectStatus(page, "Done")
+      await expect(tagFilter).toHaveValue("")
+      await expect(statusFilter).toHaveText("Done")
+      await expect(page.getByText(title)).not.toBeVisible()
+
+      await tagFilter.fill(tag)
+      await expect(statusFilter).toHaveText("All")
+      await expect(page.getByText(title)).toBeVisible()
+    })
+
+    test("Selecting All restores the full unfiltered list", async ({
+      page,
+    }) => {
+      const pending = await createItemWithStatus(page, "Pending")
+      const done = await createItemWithStatus(page, "Done")
+
+      await selectStatus(page, "Done")
+      await expect(page.getByText(done.title)).toBeVisible()
+      await expect(page.getByText(pending.title)).not.toBeVisible()
+
+      await selectStatus(page, "All")
+      await expect(page.getByLabel("Filter by status")).toHaveText("All")
+      await expect(page.getByText(done.title)).toBeVisible()
+      await expect(page.getByText(pending.title)).toBeVisible()
+    })
+
+    test("Shows empty state when no items match the selected status", async ({
+      page,
+    }) => {
+      const email = randomEmail()
+      const password = randomPassword()
+      await createUser({ email, password })
+
+      await logOutUser(page)
+      await logInUser(page, email, password)
+      await page.goto("/items")
+
+      await createItemWithStatus(page, "Pending")
+      await selectStatus(page, "Done")
+
+      await expect(page.getByText("No items match this status")).toBeVisible()
+      await expect(
+        page.getByText("Try a different status or clear the filter"),
+      ).toBeVisible()
+      await expect(
+        page.getByText("You don't have any items yet"),
+      ).not.toBeVisible()
     })
   })
 
