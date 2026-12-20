@@ -102,10 +102,10 @@ Execution order: backend model -> Alembic migration -> backend pytest coverage -
   - Verify generated output includes `ItemStatus` and `status` on `ItemPublic`, `ItemCreate`, and `ItemUpdate`.
 
 - **Acceptance criteria:**
-  - [ ] Client is regenerated from the updated backend OpenAPI schema, not edited manually.
-  - [ ] `frontend/src/client/types.gen.ts` exposes the `ItemStatus` type/union with `pending | done | in_progress`.
-  - [ ] `ItemPublic`, `ItemCreate`, and `ItemUpdate` generated types include `status` appropriately.
-  - [ ] `cd frontend && bun run build` and `cd frontend && bun run lint` pass on the regenerated client.
+  - [x] Client is regenerated from the updated backend OpenAPI schema, not edited manually.
+  - [x] `frontend/src/client/types.gen.ts` exposes the `ItemStatus` type/union with `pending | done | in_progress`.
+  - [x] `ItemPublic`, `ItemCreate`, and `ItemUpdate` generated types include `status` appropriately.
+  - [x] `cd frontend && bun run build` and `cd frontend && bun run lint` pass on the regenerated client.
 
 - **Tests to run / add:**
   - `bash scripts/generate-client.sh` (from repo root).
