@@ -26,13 +26,13 @@ Execution order: backend route -> backend pytest coverage -> regenerate OpenAPI 
   - Invalid values (e.g. `invalid`, `InProgress`, `DONE`) are rejected with `422` by FastAPI enum validation.
 
 - **Acceptance criteria:**
-  - [ ] `GET /api/v1/items/` accepts optional `status` in `pending`, `in_progress`, `done`.
-  - [ ] Omitting `status` behaves identically to before.
-  - [ ] `status` filters both the data query and the count query using a parameterized `Item.status == status` predicate.
-  - [ ] Invalid or case-mismatched status values return `422`.
-  - [ ] `tag` + `status` together apply both filters (AND); tag-only behavior is unchanged.
-  - [ ] Owner scoping and superuser visibility, ordering, and pagination are unchanged.
-  - [ ] No unrelated code (including the seeded tag SQLi demo line) is modified.
+  - [x] `GET /api/v1/items/` accepts optional `status` in `pending`, `in_progress`, `done`.
+  - [x] Omitting `status` behaves identically to before.
+  - [x] `status` filters both the data query and the count query using a parameterized `Item.status == status` predicate.
+  - [x] Invalid or case-mismatched status values return `422`.
+  - [x] `tag` + `status` together apply both filters (AND); tag-only behavior is unchanged.
+  - [x] Owner scoping and superuser visibility, ordering, and pagination are unchanged.
+  - [x] No unrelated code (including the seeded tag SQLi demo line) is modified.
 
 - **Tests to run / add:**
   - Full API coverage is added in Task 2.
