@@ -98,10 +98,13 @@ jobs:
 
           Rules:
           - Report only defects introduced or exposed by this change, not pre-existing issues the change does not worsen.
-          - Reply with a single JSON object matching the diff-review schema: {"findings": [...], "notes": "..."}.
-          - Use severity "high" ONLY for a defect that is security, data loss, a broken API contract, or a failing/broken test. Use "medium" or "low" for all other findings (performance, style, non-blocking concurrency concerns). Other findings are advisory and must not block.
-          - For each finding fill: title, severity, confidence, change ("introduced" or "exposed"), category ("correctness", "api-contract", "db-migration", "authz", "authz-idor", "tests", "concurrency", "performance", "data-loss"), file, line, attacker (the actor or input that triggers it), path, missing_control (the missing or wrong check), impact, fix.
-          - Keep findings to at most 30; put other observations in notes. A clean change returns {"findings": []}.
+          - Reply with ONLY one JSON object (no markdown fences, no prose before or after) matching the diff-review schema: {"findings": [...], "notes": "..."}.
+          - severity must be exactly one of: "critical", "high", "medium", "low". Use "high" ONLY for a defect that is security, data loss, a broken API contract, or a failing/broken test. Use "medium" or "low" for all other findings (performance, style, non-blocking concurrency concerns). Other findings are advisory and must not block.
+          - confidence must be exactly one of: "low", "medium", "high" (no other value).
+          - change must be exactly "introduced" or "exposed".
+          - category must be exactly one of: "correctness", "api-contract", "db-migration", "authz", "authz-idor", "tests", "concurrency", "performance", "data-loss".
+          - For each finding fill all required fields: title, severity, confidence, change, category, file, line (positive integer), attacker (the actor or input that triggers it), path, missing_control (the missing or wrong check), impact, fix.
+          - Keep findings to at most 30; put other observations in notes. A clean change returns {"findings": [], "notes": "..."}.
           EOF
           set +e
           node "$SKILL_DIR/diff-review/build-packet.cjs" --base "$PACKET_BASE" --head HEAD \
