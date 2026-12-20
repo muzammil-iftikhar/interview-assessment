@@ -1,5 +1,6 @@
 import uuid
 from datetime import UTC, datetime
+from enum import StrEnum
 
 from pydantic import EmailStr, field_validator
 from sqlalchemy import Column, String, text
@@ -79,11 +80,18 @@ def normalize_tags(tags: list[str]) -> list[str]:
     return normalized
 
 
+class ItemStatus(StrEnum):
+    PENDING = "pending"
+    DONE = "done"
+    IN_PROGRESS = "in_progress"
+
+
 # Shared properties
 class ItemBase(SQLModel):
     title: str = Field(min_length=1, max_length=255)
     description: str | None = Field(default=None, max_length=255)
     tags: list[str] = Field(default_factory=list)
+    status: ItemStatus = Field(default=ItemStatus.PENDING)
 
 
 # Properties to receive on item creation
@@ -99,6 +107,7 @@ class ItemUpdate(SQLModel):
     title: str | None = Field(default=None, min_length=1, max_length=255)
     description: str | None = Field(default=None, max_length=255)
     tags: list[str] | None = Field(default=None)
+    status: ItemStatus | None = None
 
     @field_validator("tags", mode="after")
     @classmethod
@@ -106,6 +115,13 @@ class ItemUpdate(SQLModel):
         if tags is None:
             raise ValueError("tags must be a list of strings")
         return normalize_tags(tags)
+
+    @field_validator("status", mode="after")
+    @classmethod
+    def _validate_status(cls, status: ItemStatus | None) -> ItemStatus:
+        if status is None:
+            raise ValueError("status cannot be null")
+        return status
 
 
 # Database model, database table inferred from class name
@@ -122,6 +138,14 @@ class Item(ItemBase, table=True):
             ARRAY(String),
             nullable=False,
             server_default=text("'{}'::varchar[]"),
+        ),
+    )
+    status: ItemStatus = Field(
+        default=ItemStatus.PENDING,
+        sa_column=Column(
+            String,
+            nullable=False,
+            server_default=text("'pending'"),
         ),
     )
 
