@@ -1,15 +1,72 @@
+import { useMutation, useQueryClient } from "@tanstack/react-query"
 import type { ColumnDef } from "@tanstack/react-table"
 import { Check, Copy } from "lucide-react"
 
-import type { ItemPublic } from "@/client"
+import { type ItemPublic, type ItemStatus, ItemsService } from "@/client"
 import type { DataTableFeatures } from "@/components/Common/DataTable"
 import { Badge } from "@/components/ui/badge"
 import { Button } from "@/components/ui/button"
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/components/ui/select"
 import { useCopyToClipboard } from "@/hooks/useCopyToClipboard"
+import useCustomToast from "@/hooks/useCustomToast"
 import { cn } from "@/lib/utils"
+import { handleError } from "@/utils"
 import { ItemActionsMenu } from "./ItemActionsMenu"
 
 type ItemPublicWithTags = ItemPublic & { tags?: Array<string> }
+
+const statusLabels: Record<ItemStatus, string> = {
+  pending: "Pending",
+  done: "Done",
+  in_progress: "In Progress",
+}
+
+function StatusCell({ item }: { item: ItemPublic }) {
+  const queryClient = useQueryClient()
+  const { showErrorToast } = useCustomToast()
+  const status: ItemStatus = item.status ?? "pending"
+
+  const mutation = useMutation({
+    mutationFn: (value: ItemStatus) =>
+      ItemsService.updateItem({
+        path: { id: item.id },
+        body: { status: value },
+      }),
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ["items"] })
+    },
+    onError: handleError.bind(showErrorToast),
+  })
+
+  return (
+    <Select
+      value={status}
+      onValueChange={(value) => mutation.mutate(value as ItemStatus)}
+      disabled={mutation.isPending}
+    >
+      <SelectTrigger
+        size="sm"
+        className="w-32"
+        aria-label={`Status for ${item.title}`}
+      >
+        <SelectValue />
+      </SelectTrigger>
+      <SelectContent>
+        {(Object.keys(statusLabels) as Array<ItemStatus>).map((value) => (
+          <SelectItem key={value} value={value}>
+            {statusLabels[value]}
+          </SelectItem>
+        ))}
+      </SelectContent>
+    </Select>
+  )
+}
 
 function CopyId({ id }: { id: string }) {
   const [copiedText, copy] = useCopyToClipboard()
@@ -83,6 +140,11 @@ export const columns: ColumnDef<DataTableFeatures, ItemPublic>[] = [
         </div>
       )
     },
+  },
+  {
+    id: "status",
+    header: "Status",
+    cell: ({ row }) => <StatusCell item={row.original} />,
   },
   {
     id: "actions",
