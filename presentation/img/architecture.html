@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Agentic delivery architecture</title>
+  <title>AI Engineering / AI-DLC Lifecycle</title>
   <link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Geist:wght@400;500;600&family=Geist+Mono:wght@400;500;600&display=swap" rel="stylesheet">
   <style>
     *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
@@ -38,15 +38,15 @@
   <div class="frame">
     <div class="head">
       <div>
-        <p class="eyebrow">Architecture · Agentic delivery</p>
-        <h1>Agentic delivery architecture</h1>
+        <p class="eyebrow">AI Engineering · AI-DLC</p>
+        <h1>AI Engineering / AI-DLC Lifecycle</h1>
       </div>
-      <div class="tag">LOCAL DOCKER SANDBOX</div>
+      <div class="tag">END-TO-END LIFECYCLE</div>
     </div>
     <div class="diagram-container">
       <svg viewBox="0 0 1520 760" xmlns="http://www.w3.org/2000/svg" role="img" aria-labelledby="architecture-title architecture-desc">
-<title id="architecture-title">Agentic delivery architecture</title>
-<desc id="architecture-desc">Three-tier architecture: a pi orchestrator with worker subagents and a live Backlog board, a GitHub delivery pipeline with CI, a Judge gate, human merge and Docker Hub publish, and a local Docker Compose runtime serving a React SPA and FastAPI API backed by PostgreSQL 18.</desc>
+<title id="architecture-title">AI Engineering / AI-DLC Lifecycle</title>
+<desc id="architecture-desc">End-to-end AI-DLC lifecycle from Agent through Feature, Spec, Plan, Backlog, Implement, Verify, PR, Judge, Human Merge, Publish and Local Update, connected to a local Docker Compose runtime with Browser, Traefik, FastAPI and React SPA, and PostgreSQL 18.</desc>
 <defs>
 <marker id="arrow" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto"><polygon points="0 0, 8 3, 0 6" fill="#46606C"/></marker>
 <marker id="arrow-accent" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto"><polygon points="0 0, 8 3, 0 6" fill="#0A6E61"/></marker>
@@ -54,111 +54,124 @@
 </defs>
 <rect width="100%" height="100%" fill="#F4F7F8"/>
 <rect x="40" y="40" width="1440" height="176" rx="8" fill="rgba(12,31,42,0.02)" stroke="rgba(12,31,42,0.10)" stroke-width="0.8"/>
-<rect x="64" y="44" width="152" height="14" rx="2" fill="#F4F7F8"/>
-<text x="68" y="55" fill="#5B6E78" font-size="8" font-family="'Geist Mono', ui-monospace, monospace" letter-spacing="0.14em">AGENT WORKBENCH · HOST</text>
+<rect x="64" y="44" width="144" height="14" rx="2" fill="#F4F7F8"/>
+<text x="68" y="55" fill="#5B6E78" font-size="8" font-family="'Geist Mono', ui-monospace, monospace" letter-spacing="0.14em">PLAN &amp; BUILD · AI-DLC</text>
 <rect x="40" y="248" width="1440" height="176" rx="8" fill="rgba(12,31,42,0.02)" stroke="rgba(12,31,42,0.10)" stroke-width="0.8"/>
-<rect x="64" y="252" width="200" height="14" rx="2" fill="#F4F7F8"/>
-<text x="68" y="263" fill="#5B6E78" font-size="8" font-family="'Geist Mono', ui-monospace, monospace" letter-spacing="0.14em">DELIVERY & GOVERNANCE · GITHUB</text>
+<rect x="64" y="252" width="152" height="14" rx="2" fill="#F4F7F8"/>
+<text x="68" y="263" fill="#5B6E78" font-size="8" font-family="'Geist Mono', ui-monospace, monospace" letter-spacing="0.14em">VERIFY &amp; SHIP · AI-DLC</text>
 <rect x="40" y="456" width="1440" height="212" rx="8" fill="rgba(12,31,42,0.02)" stroke="rgba(12,31,42,0.10)" stroke-width="0.8"/>
 <rect x="64" y="460" width="200" height="14" rx="2" fill="#F4F7F8"/>
 <text x="68" y="471" fill="#5B6E78" font-size="8" font-family="'Geist Mono', ui-monospace, monospace" letter-spacing="0.14em">LOCAL RUNTIME · DOCKER COMPOSE</text>
-<line x1="360" y1="144" x2="440" y2="144" stroke="#46606C" stroke-width="1.2" marker-end="url(#arrow)"/>
-<line x1="720" y1="144" x2="800" y2="144" stroke="#46606C" stroke-width="1.2" marker-end="url(#arrow)"/>
-<path d="M 160,92 V 84 Q 160,76 168,76 H 1272 Q 1280,76 1280,84 V 92" fill="none" stroke="#46606C" stroke-width="1.2" marker-end="url(#arrow)"/>
-<line x1="360" y1="352" x2="440" y2="352" stroke="#46606C" stroke-width="1.2" marker-end="url(#arrow)"/>
-<line x1="720" y1="352" x2="800" y2="352" stroke="#46606C" stroke-width="1.2" marker-end="url(#arrow)"/>
-<line x1="1080" y1="352" x2="1160" y2="352" stroke="#46606C" stroke-width="1.2" marker-end="url(#arrow)"/>
-<path d="M 940,404 V 406 Q 940,414 932,414 H 228 Q 220,414 220,406 V 404" fill="none" stroke="#46606C" stroke-width="1.0" stroke-dasharray="5,4" marker-end="url(#arrow)"/>
+<line x1="260" y1="144" x2="300" y2="144" stroke="#46606C" stroke-width="1.2" marker-end="url(#arrow)"/>
+<line x1="500" y1="144" x2="540" y2="144" stroke="#46606C" stroke-width="1.2" marker-end="url(#arrow)"/>
+<line x1="740" y1="144" x2="780" y2="144" stroke="#46606C" stroke-width="1.2" marker-end="url(#arrow)"/>
+<line x1="980" y1="144" x2="1020" y2="144" stroke="#46606C" stroke-width="1.2" marker-end="url(#arrow)"/>
+<line x1="1220" y1="144" x2="1260" y2="144" stroke="#46606C" stroke-width="1.2" marker-end="url(#arrow)"/>
+<path d="M 1360,196 V 224 Q 1360,232 1352,232 H 168 Q 160,232 160,240 V 300" fill="none" stroke="#46606C" stroke-width="1.2" marker-end="url(#arrow)"/>
+<line x1="260" y1="352" x2="300" y2="352" stroke="#46606C" stroke-width="1.2" marker-end="url(#arrow)"/>
+<line x1="500" y1="352" x2="540" y2="352" stroke="#46606C" stroke-width="1.2" marker-end="url(#arrow)"/>
+<line x1="740" y1="352" x2="780" y2="352" stroke="#46606C" stroke-width="1.2" marker-end="url(#arrow)"/>
+<line x1="980" y1="352" x2="1020" y2="352" stroke="#46606C" stroke-width="1.2" marker-end="url(#arrow)"/>
+<line x1="1220" y1="352" x2="1260" y2="352" stroke="#46606C" stroke-width="1.2" marker-end="url(#arrow)"/>
+<path d="M 1360,404 V 428 Q 1360,436 1352,436 H 948 Q 940,436 940,444 V 508" fill="none" stroke="#46606C" stroke-width="1.0" stroke-dasharray="5,4" marker-end="url(#arrow)"/>
 <line x1="360" y1="560" x2="440" y2="560" stroke="#1F5A8A" stroke-width="1.2" marker-end="url(#arrow-link)"/>
 <line x1="720" y1="560" x2="800" y2="560" stroke="#1F5A8A" stroke-width="1.2" marker-end="url(#arrow-link)"/>
 <line x1="1080" y1="560" x2="1160" y2="560" stroke="#46606C" stroke-width="1.2" marker-end="url(#arrow)"/>
-<line x1="280" y1="196" x2="280" y2="300" stroke="#46606C" stroke-width="1.2" marker-end="url(#arrow)"/>
-<path d="M 1300,404 V 428 Q 1300,436 1292,436 H 948 Q 940,436 940,444 V 508" fill="none" stroke="#46606C" stroke-width="1.0" stroke-dasharray="5,4" marker-end="url(#arrow)"/>
-<path d="M 80,144 H 36 Q 28,144 28,152 V 552 Q 28,560 36,560 H 80" fill="none" stroke="#46606C" stroke-width="1.0" stroke-dasharray="5,4" marker-end="url(#arrow)"/>
-<rect x="364" y="120" width="72" height="14" rx="2" fill="#F4F7F8"/>
-<text x="400" y="131" fill="#5B6E78" font-size="12" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle" letter-spacing="0.04em">DELEGATE</text>
-<rect x="724" y="120" width="72" height="14" rx="2" fill="#F4F7F8"/>
-<text x="760" y="131" fill="#5B6E78" font-size="12" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle" letter-spacing="0.04em">PARALLEL</text>
-<rect x="736" y="52" width="48" height="14" rx="2" fill="#F4F7F8"/>
-<text x="760" y="63" fill="#5B6E78" font-size="12" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle" letter-spacing="0.04em">CARDS</text>
-<rect x="380" y="328" width="40" height="14" rx="2" fill="#F4F7F8"/>
-<text x="400" y="339" fill="#5B6E78" font-size="12" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle" letter-spacing="0.04em">PUSH</text>
-<rect x="740" y="328" width="40" height="14" rx="2" fill="#F4F7F8"/>
-<text x="760" y="339" fill="#5B6E78" font-size="12" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle" letter-spacing="0.04em">AUTO</text>
-<rect x="1092" y="328" width="56" height="14" rx="2" fill="#F4F7F8"/>
-<text x="1120" y="339" fill="#5B6E78" font-size="12" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle" letter-spacing="0.04em">ACCEPT</text>
-<rect x="372" y="390" width="56" height="14" rx="2" fill="#F4F7F8"/>
-<text x="400" y="401" fill="#5B6E78" font-size="12" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle" letter-spacing="0.04em">REJECT</text>
+<rect x="700" y="208" width="120" height="14" rx="2" fill="#F4F7F8"/>
+<text x="760" y="219" fill="#5B6E78" font-size="12" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle" letter-spacing="0.04em">AFTER APPROVAL</text>
+<rect x="1098" y="412" width="104" height="14" rx="2" fill="#F4F7F8"/>
+<text x="1150" y="423" fill="#5B6E78" font-size="12" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle" letter-spacing="0.04em">UPDATE STACK</text>
 <rect x="364" y="536" width="72" height="14" rx="2" fill="#F4F7F8"/>
 <text x="400" y="547" fill="#1F5A8A" font-size="12" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle" letter-spacing="0.04em">HTTP :80</text>
 <rect x="736" y="536" width="48" height="14" rx="2" fill="#F4F7F8"/>
 <text x="760" y="547" fill="#1F5A8A" font-size="12" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle" letter-spacing="0.04em">PROXY</text>
 <rect x="1104" y="536" width="32" height="14" rx="2" fill="#F4F7F8"/>
 <text x="1120" y="547" fill="#5B6E78" font-size="12" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle" letter-spacing="0.04em">SQL</text>
-<rect x="288" y="240" width="80" height="14" rx="2" fill="#F4F7F8"/>
-<text x="292" y="251" fill="#5B6E78" font-size="12" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="start" letter-spacing="0.04em">PUSH / PR</text>
-<rect x="1037" y="412" width="96" height="14" rx="2" fill="#F4F7F8"/>
-<text x="1085" y="423" fill="#5B6E78" font-size="12" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle" letter-spacing="0.04em">PULL/UPDATE</text>
-<rect x="36" y="440" width="104" height="14" rx="2" fill="#F4F7F8"/>
-<text x="40" y="451" fill="#5B6E78" font-size="12" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="start" letter-spacing="0.04em">LOCAL VERIFY</text>
-<rect x="80" y="92" width="280" height="104" rx="6" fill="#F4F7F8"/>
-<rect x="80" y="92" width="280" height="104" rx="6" fill="#FFFFFF" stroke="#CBD8DD" stroke-width="1"/>
-<rect x="88" y="100" width="52" height="12" rx="2" fill="transparent" stroke="rgba(12,31,42,0.22)" stroke-width="0.8"/>
-<text x="114" y="109" fill="#5B6E78" font-size="8" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle" letter-spacing="0.04em">ORCH</text>
-<text x="220" y="132" fill="#0C1F2A" font-size="16" font-weight="600" font-family="'Geist', 'Segoe UI', sans-serif" text-anchor="middle">pi orchestrator</text>
-<text x="220" y="150" fill="#46606C" font-size="12" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle">AGENTS.md · /feature workflow</text>
-<text x="220" y="166" fill="#46606C" font-size="12" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle">MCP: GitHub · Context7</text>
-<text x="220" y="182" fill="#46606C" font-size="12" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle">Chrome DevTools MCP</text>
-<rect x="440" y="92" width="280" height="104" rx="6" fill="#F4F7F8"/>
-<rect x="440" y="92" width="280" height="104" rx="6" fill="#FFFFFF" stroke="#CBD8DD" stroke-width="1"/>
-<rect x="448" y="100" width="52" height="12" rx="2" fill="transparent" stroke="rgba(12,31,42,0.22)" stroke-width="0.8"/>
-<text x="474" y="109" fill="#5B6E78" font-size="8" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle" letter-spacing="0.04em">AGENT</text>
-<text x="580" y="132" fill="#0C1F2A" font-size="16" font-weight="600" font-family="'Geist', 'Segoe UI', sans-serif" text-anchor="middle">Worker subagents</text>
-<text x="580" y="150" fill="#46606C" font-size="12" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle">spec · plan · implement · verify</text>
-<text x="580" y="166" fill="#46606C" font-size="12" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle">worker subagents; same repo</text>
-<text x="580" y="182" fill="#46606C" font-size="12" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle">local Docker + Playwright gate</text>
-<rect x="800" y="92" width="280" height="104" rx="6" fill="#F4F7F8"/>
-<rect x="800" y="92" width="280" height="104" rx="6" fill="#FFFFFF" stroke="#CBD8DD" stroke-width="1"/>
-<rect x="808" y="100" width="52" height="12" rx="2" fill="transparent" stroke="rgba(12,31,42,0.22)" stroke-width="0.8"/>
-<text x="834" y="109" fill="#5B6E78" font-size="8" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle" letter-spacing="0.04em">GIT</text>
-<text x="940" y="132" fill="#0C1F2A" font-size="16" font-weight="600" font-family="'Geist', 'Segoe UI', sans-serif" text-anchor="middle">Worktrees + tmux</text>
-<text x="940" y="158" fill="#46606C" font-size="12" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle">parallel tasks on feat/&lt;name&gt;</text>
-<text x="940" y="176" fill="#46606C" font-size="12" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle">merge back into feature branch</text>
-<rect x="1160" y="92" width="280" height="104" rx="6" fill="#F4F7F8"/>
-<rect x="1160" y="92" width="280" height="104" rx="6" fill="#FFFFFF" stroke="#CBD8DD" stroke-width="1"/>
-<rect x="1168" y="100" width="52" height="12" rx="2" fill="transparent" stroke="rgba(12,31,42,0.22)" stroke-width="0.8"/>
-<text x="1194" y="109" fill="#5B6E78" font-size="8" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle" letter-spacing="0.04em">BOARD</text>
-<text x="1300" y="132" fill="#0C1F2A" font-size="16" font-weight="600" font-family="'Geist', 'Segoe UI', sans-serif" text-anchor="middle">Backlog.md board</text>
-<text x="1300" y="158" fill="#46606C" font-size="12" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle">7 columns · branch:&lt;name&gt; labels</text>
-<text x="1300" y="176" fill="#46606C" font-size="12" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle">live at 127.0.0.1:6420</text>
-<rect x="80" y="300" width="280" height="104" rx="6" fill="#F4F7F8"/>
-<rect x="80" y="300" width="280" height="104" rx="6" fill="#FFFFFF" stroke="#CBD8DD" stroke-width="1"/>
-<rect x="88" y="308" width="52" height="12" rx="2" fill="transparent" stroke="rgba(12,31,42,0.22)" stroke-width="0.8"/>
-<text x="114" y="317" fill="#5B6E78" font-size="8" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle" letter-spacing="0.04em">GIT</text>
-<text x="220" y="340" fill="#0C1F2A" font-size="16" font-weight="600" font-family="'Geist', 'Segoe UI', sans-serif" text-anchor="middle">Feature branch + PR</text>
-<text x="220" y="366" fill="#46606C" font-size="12" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle">feat/&lt;name&gt; → master</text>
-<text x="220" y="384" fill="#46606C" font-size="12" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle">docs/workflows/&lt;name&gt;/</text>
-<rect x="440" y="300" width="280" height="104" rx="6" fill="#F4F7F8"/>
-<rect x="440" y="300" width="280" height="104" rx="6" fill="#FFFFFF" stroke="#CBD8DD" stroke-width="1"/>
-<rect x="448" y="308" width="52" height="12" rx="2" fill="transparent" stroke="rgba(12,31,42,0.22)" stroke-width="0.8"/>
-<text x="474" y="317" fill="#5B6E78" font-size="8" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle" letter-spacing="0.04em">CI</text>
-<text x="580" y="340" fill="#0C1F2A" font-size="16" font-weight="600" font-family="'Geist', 'Segoe UI', sans-serif" text-anchor="middle">CI checks</text>
-<text x="580" y="366" fill="#46606C" font-size="12" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle">pytest · Playwright ×4</text>
-<text x="580" y="384" fill="#46606C" font-size="12" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle">zizmor · pre-commit · Compose</text>
-<rect x="800" y="300" width="280" height="104" rx="6" fill="#F4F7F8"/>
-<rect x="800" y="300" width="280" height="104" rx="6" fill="rgba(10,110,97,0.08)" stroke="#0A6E61" stroke-width="1"/>
-<rect x="808" y="308" width="52" height="12" rx="2" fill="transparent" stroke="rgba(10,110,97,0.45)" stroke-width="0.8"/>
-<text x="834" y="317" fill="#0A6E61" font-size="8" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle" letter-spacing="0.04em">JUDGE</text>
-<text x="940" y="340" fill="#0C1F2A" font-size="16" font-weight="600" font-family="'Geist', 'Segoe UI', sans-serif" text-anchor="middle">Judge gate</text>
-<text x="940" y="366" fill="#46606C" font-size="12" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle">security + edge-case review</text>
-<text x="940" y="384" fill="#46606C" font-size="12" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle">--fail-on high · exact head SHA</text>
-<rect x="1160" y="300" width="280" height="104" rx="6" fill="#F4F7F8"/>
-<rect x="1160" y="300" width="280" height="104" rx="6" fill="rgba(10,110,97,0.08)" stroke="#0A6E61" stroke-width="1"/>
-<rect x="1168" y="308" width="52" height="12" rx="2" fill="transparent" stroke="rgba(10,110,97,0.45)" stroke-width="0.8"/>
-<text x="1194" y="317" fill="#0A6E61" font-size="8" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle" letter-spacing="0.04em">RELEASE</text>
-<text x="1300" y="340" fill="#0C1F2A" font-size="16" font-weight="600" font-family="'Geist', 'Segoe UI', sans-serif" text-anchor="middle">Human merge + publish</text>
-<text x="1300" y="366" fill="#46606C" font-size="12" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle">lead clicks Merge · post-merge audit</text>
-<text x="1300" y="384" fill="#46606C" font-size="12" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle">Docker Hub :latest + :sha</text>
+<rect x="60" y="92" width="200" height="104" rx="6" fill="#F4F7F8"/>
+<rect x="60" y="92" width="200" height="104" rx="6" fill="#FFFFFF" stroke="#CBD8DD" stroke-width="1"/>
+<rect x="68" y="100" width="52" height="12" rx="2" fill="transparent" stroke="rgba(12,31,42,0.22)" stroke-width="0.8"/>
+<text x="94" y="109" fill="#5B6E78" font-size="8" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle" letter-spacing="0.04em">01</text>
+<text x="160" y="132" fill="#0C1F2A" font-size="16" font-weight="600" font-family="'Geist', 'Segoe UI', sans-serif" text-anchor="middle">Agent</text>
+<text x="160" y="158" fill="#46606C" font-size="12" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle">pi orchestrator</text>
+<text x="160" y="176" fill="#46606C" font-size="12" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle">AGENTS.md · MCP</text>
+<rect x="300" y="92" width="200" height="104" rx="6" fill="#F4F7F8"/>
+<rect x="300" y="92" width="200" height="104" rx="6" fill="#FFFFFF" stroke="#CBD8DD" stroke-width="1"/>
+<rect x="308" y="100" width="52" height="12" rx="2" fill="transparent" stroke="rgba(12,31,42,0.22)" stroke-width="0.8"/>
+<text x="334" y="109" fill="#5B6E78" font-size="8" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle" letter-spacing="0.04em">02</text>
+<text x="400" y="132" fill="#0C1F2A" font-size="16" font-weight="600" font-family="'Geist', 'Segoe UI', sans-serif" text-anchor="middle">Feature</text>
+<text x="400" y="158" fill="#46606C" font-size="12" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle">feat/&lt;name&gt;</text>
+<text x="400" y="176" fill="#46606C" font-size="12" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle">branch first</text>
+<rect x="540" y="92" width="200" height="104" rx="6" fill="#F4F7F8"/>
+<rect x="540" y="92" width="200" height="104" rx="6" fill="#FFFFFF" stroke="#CBD8DD" stroke-width="1"/>
+<rect x="548" y="100" width="52" height="12" rx="2" fill="transparent" stroke="rgba(12,31,42,0.22)" stroke-width="0.8"/>
+<text x="574" y="109" fill="#5B6E78" font-size="8" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle" letter-spacing="0.04em">03</text>
+<text x="640" y="132" fill="#0C1F2A" font-size="16" font-weight="600" font-family="'Geist', 'Segoe UI', sans-serif" text-anchor="middle">Spec</text>
+<text x="640" y="158" fill="#46606C" font-size="12" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle">spec.md</text>
+<text x="640" y="176" fill="#46606C" font-size="12" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle">review + approve</text>
+<rect x="780" y="92" width="200" height="104" rx="6" fill="#F4F7F8"/>
+<rect x="780" y="92" width="200" height="104" rx="6" fill="#FFFFFF" stroke="#CBD8DD" stroke-width="1"/>
+<rect x="788" y="100" width="52" height="12" rx="2" fill="transparent" stroke="rgba(12,31,42,0.22)" stroke-width="0.8"/>
+<text x="814" y="109" fill="#5B6E78" font-size="8" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle" letter-spacing="0.04em">04</text>
+<text x="880" y="132" fill="#0C1F2A" font-size="16" font-weight="600" font-family="'Geist', 'Segoe UI', sans-serif" text-anchor="middle">Plan</text>
+<text x="880" y="158" fill="#46606C" font-size="12" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle">tasks + deps</text>
+<text x="880" y="176" fill="#46606C" font-size="12" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle">approve plan</text>
+<rect x="1020" y="92" width="200" height="104" rx="6" fill="#F4F7F8"/>
+<rect x="1020" y="92" width="200" height="104" rx="6" fill="#FFFFFF" stroke="#CBD8DD" stroke-width="1"/>
+<rect x="1028" y="100" width="52" height="12" rx="2" fill="transparent" stroke="rgba(12,31,42,0.22)" stroke-width="0.8"/>
+<text x="1054" y="109" fill="#5B6E78" font-size="8" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle" letter-spacing="0.04em">05</text>
+<text x="1120" y="132" fill="#0C1F2A" font-size="16" font-weight="600" font-family="'Geist', 'Segoe UI', sans-serif" text-anchor="middle">Backlog</text>
+<text x="1120" y="158" fill="#46606C" font-size="12" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle">one card / task</text>
+<text x="1120" y="176" fill="#46606C" font-size="12" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle">branch:&lt;name&gt;</text>
+<rect x="1260" y="92" width="200" height="104" rx="6" fill="#F4F7F8"/>
+<rect x="1260" y="92" width="200" height="104" rx="6" fill="#FFFFFF" stroke="#CBD8DD" stroke-width="1"/>
+<rect x="1268" y="100" width="52" height="12" rx="2" fill="transparent" stroke="rgba(12,31,42,0.22)" stroke-width="0.8"/>
+<text x="1294" y="109" fill="#5B6E78" font-size="8" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle" letter-spacing="0.04em">06</text>
+<text x="1360" y="132" fill="#0C1F2A" font-size="16" font-weight="600" font-family="'Geist', 'Segoe UI', sans-serif" text-anchor="middle">Implement</text>
+<text x="1360" y="158" fill="#46606C" font-size="12" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle">code + tests</text>
+<text x="1360" y="176" fill="#46606C" font-size="12" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle">commit per task</text>
+<rect x="60" y="300" width="200" height="104" rx="6" fill="#F4F7F8"/>
+<rect x="60" y="300" width="200" height="104" rx="6" fill="#FFFFFF" stroke="#CBD8DD" stroke-width="1"/>
+<rect x="68" y="308" width="52" height="12" rx="2" fill="transparent" stroke="rgba(12,31,42,0.22)" stroke-width="0.8"/>
+<text x="94" y="317" fill="#5B6E78" font-size="8" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle" letter-spacing="0.04em">07</text>
+<text x="160" y="340" fill="#0C1F2A" font-size="16" font-weight="600" font-family="'Geist', 'Segoe UI', sans-serif" text-anchor="middle">Verify</text>
+<text x="160" y="366" fill="#46606C" font-size="12" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle">Docker + prestart</text>
+<text x="160" y="384" fill="#46606C" font-size="12" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle">Playwright + smoke</text>
+<rect x="300" y="300" width="200" height="104" rx="6" fill="#F4F7F8"/>
+<rect x="300" y="300" width="200" height="104" rx="6" fill="#FFFFFF" stroke="#CBD8DD" stroke-width="1"/>
+<rect x="308" y="308" width="52" height="12" rx="2" fill="transparent" stroke="rgba(12,31,42,0.22)" stroke-width="0.8"/>
+<text x="334" y="317" fill="#5B6E78" font-size="8" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle" letter-spacing="0.04em">08</text>
+<text x="400" y="340" fill="#0C1F2A" font-size="16" font-weight="600" font-family="'Geist', 'Segoe UI', sans-serif" text-anchor="middle">PR</text>
+<text x="400" y="366" fill="#46606C" font-size="12" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle">push feat/&lt;name&gt;</text>
+<text x="400" y="384" fill="#46606C" font-size="12" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle">open PR to master</text>
+<rect x="540" y="300" width="200" height="104" rx="6" fill="#F4F7F8"/>
+<rect x="540" y="300" width="200" height="104" rx="6" fill="rgba(10,110,97,0.08)" stroke="#0A6E61" stroke-width="1"/>
+<rect x="548" y="308" width="52" height="12" rx="2" fill="transparent" stroke="rgba(10,110,97,0.45)" stroke-width="0.8"/>
+<text x="574" y="317" fill="#0A6E61" font-size="8" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle" letter-spacing="0.04em">09</text>
+<text x="640" y="340" fill="#0C1F2A" font-size="16" font-weight="600" font-family="'Geist', 'Segoe UI', sans-serif" text-anchor="middle">Judge</text>
+<text x="640" y="358" fill="#46606C" font-size="12" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle">security + edge</text>
+<text x="640" y="374" fill="#46606C" font-size="12" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle">--fail-on high</text>
+<text x="640" y="390" fill="#46606C" font-size="12" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle">REJECT → fix</text>
+<rect x="780" y="300" width="200" height="104" rx="6" fill="#F4F7F8"/>
+<rect x="780" y="300" width="200" height="104" rx="6" fill="rgba(10,110,97,0.08)" stroke="#0A6E61" stroke-width="1"/>
+<rect x="788" y="308" width="52" height="12" rx="2" fill="transparent" stroke="rgba(10,110,97,0.45)" stroke-width="0.8"/>
+<text x="814" y="317" fill="#0A6E61" font-size="8" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle" letter-spacing="0.04em">10</text>
+<text x="880" y="340" fill="#0C1F2A" font-size="16" font-weight="600" font-family="'Geist', 'Segoe UI', sans-serif" text-anchor="middle">Human Merge</text>
+<text x="880" y="366" fill="#46606C" font-size="12" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle">Ready to Merge</text>
+<text x="880" y="384" fill="#46606C" font-size="12" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle">lead clicks Merge</text>
+<rect x="1020" y="300" width="200" height="104" rx="6" fill="#F4F7F8"/>
+<rect x="1020" y="300" width="200" height="104" rx="6" fill="#FFFFFF" stroke="#CBD8DD" stroke-width="1"/>
+<rect x="1028" y="308" width="52" height="12" rx="2" fill="transparent" stroke="rgba(12,31,42,0.22)" stroke-width="0.8"/>
+<text x="1054" y="317" fill="#5B6E78" font-size="8" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle" letter-spacing="0.04em">11</text>
+<text x="1120" y="340" fill="#0C1F2A" font-size="16" font-weight="600" font-family="'Geist', 'Segoe UI', sans-serif" text-anchor="middle">Publish</text>
+<text x="1120" y="366" fill="#46606C" font-size="12" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle">Docker Hub image</text>
+<text x="1120" y="384" fill="#46606C" font-size="12" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle">:latest + :sha</text>
+<rect x="1260" y="300" width="200" height="104" rx="6" fill="#F4F7F8"/>
+<rect x="1260" y="300" width="200" height="104" rx="6" fill="#FFFFFF" stroke="#CBD8DD" stroke-width="1"/>
+<rect x="1268" y="308" width="52" height="12" rx="2" fill="transparent" stroke="rgba(12,31,42,0.22)" stroke-width="0.8"/>
+<text x="1294" y="317" fill="#5B6E78" font-size="8" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle" letter-spacing="0.04em">12</text>
+<text x="1360" y="340" fill="#0C1F2A" font-size="16" font-weight="600" font-family="'Geist', 'Segoe UI', sans-serif" text-anchor="middle">Local Update</text>
+<text x="1360" y="366" fill="#46606C" font-size="12" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle">pi pulls image</text>
+<text x="1360" y="384" fill="#46606C" font-size="12" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle">update local stack</text>
 <rect x="80" y="508" width="280" height="104" rx="6" fill="#F4F7F8"/>
 <rect x="80" y="508" width="280" height="104" rx="6" fill="rgba(70,96,108,0.10)" stroke="#5B6E78" stroke-width="1"/>
 <rect x="88" y="516" width="52" height="12" rx="2" fill="transparent" stroke="rgba(91,110,120,0.45)" stroke-width="0.8"/>
@@ -191,13 +204,13 @@
 <line x1="64" y1="692" x2="1456" y2="692" stroke="rgba(12,31,42,0.10)" stroke-width="0.8"/>
 <text x="64" y="712" fill="#46606C" font-size="8" font-family="'Geist Mono', ui-monospace, monospace" letter-spacing="0.18em">LEGEND</text>
 <rect x="150" y="704" width="14" height="10" rx="2" fill="#FFFFFF" stroke="#CBD8DD" stroke-width="1"/>
-<text x="176" y="713" fill="#46606C" font-size="12" font-family="'Geist', 'Segoe UI', sans-serif">Service / component</text>
-<rect x="360" y="704" width="14" height="10" rx="2" fill="rgba(10,110,97,0.08)" stroke="#0A6E61" stroke-width="1"/>
-<text x="386" y="713" fill="#46606C" font-size="12" font-family="'Geist', 'Segoe UI', sans-serif">Focal gate</text>
-<line x1="520" y1="709" x2="538" y2="709" stroke="#46606C" stroke-width="1" stroke-dasharray="4,3" marker-end="url(#arrow)"/>
-<text x="546" y="713" fill="#46606C" font-size="12" font-family="'Geist', 'Segoe UI', sans-serif">Return / manual update</text>
-<line x1="780" y1="709" x2="798" y2="709" stroke="#1F5A8A" stroke-width="1.2" marker-end="url(#arrow-link)"/>
-<text x="806" y="713" fill="#46606C" font-size="12" font-family="'Geist', 'Segoe UI', sans-serif">HTTP request</text>
+<text x="176" y="713" fill="#46606C" font-size="12" font-family="'Geist', 'Segoe UI', sans-serif">Lifecycle stage / service</text>
+<rect x="400" y="704" width="14" height="10" rx="2" fill="rgba(10,110,97,0.08)" stroke="#0A6E61" stroke-width="1"/>
+<text x="426" y="713" fill="#46606C" font-size="12" font-family="'Geist', 'Segoe UI', sans-serif">Focal gate</text>
+<line x1="560" y1="709" x2="578" y2="709" stroke="#46606C" stroke-width="1" stroke-dasharray="4,3" marker-end="url(#arrow)"/>
+<text x="586" y="713" fill="#46606C" font-size="12" font-family="'Geist', 'Segoe UI', sans-serif">Return / manual update</text>
+<line x1="820" y1="709" x2="838" y2="709" stroke="#1F5A8A" stroke-width="1.2" marker-end="url(#arrow-link)"/>
+<text x="846" y="713" fill="#46606C" font-size="12" font-family="'Geist', 'Segoe UI', sans-serif">HTTP request</text>
 </svg>
     </div>
   </div>

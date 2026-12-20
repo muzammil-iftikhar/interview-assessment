@@ -181,7 +181,7 @@ note(s, "1:20-2:20  This is the feature workflow used in the demo. /feature --na
 # ---------------- Slide 4 — Architecture image ----------------
 s = prs.slides.add_slide(BLANK); bg(s, LIGHT)
 s.shapes.add_picture(IMG + "architecture.png", 0, 0, width=prs.slide_width, height=prs.slide_height)
-note(s, "2:20-3:10  Point top to bottom: (1) the agent workbench with the pi orchestrator, worker subagents and worktrees, live Backlog board, and MCP servers; (2) delivery and governance: feature branch and PR, CI checks, the read-only Judge gate using the Cloudflare security-audit skill, ACCEPT/REJECT, human merge, post-merge audit, and Docker Hub publish; (3) local Docker Compose runtime: browser → Traefik → FastAPI container serving the API and built React SPA → PostgreSQL 18, with Playwright test profile. Emphasise local Docker on purpose: no cloud dependency, fully reproducible; local stack update is a manual pi pull after publish.")
+note(s, "2:20-3:10  Walk the AI-DLC lifecycle left to right, then down: Agent → Feature → Spec → Plan → Backlog → Implement, then Verify → PR → Judge → Human Merge → Publish → Local Update. Highlight Judge (security + edge-case review, --fail-on high, REJECT → fix) and Human Merge (Ready to Merge, lead clicks Merge). Bottom band shows the local Docker Compose runtime: Browser → Traefik → FastAPI + React SPA → PostgreSQL 18; Local Update pulls the published image and updates the stack manually from pi.")
 
 # ---------------- Slide 5 — Live evidence ----------------
 s = prs.slides.add_slide(BLANK); bg(s, LIGHT)
