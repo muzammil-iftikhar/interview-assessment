@@ -60,7 +60,7 @@ cd frontend && bunx playwright test --ui         # or: bun run test:ui
 ## Agentic workflow
 
 - Project-local feature workflow: `.pi/extensions/feature-workflow.ts` provides `/feature <requirement>`. It creates a new branch from `master` first, then starts the workflow state in `.pi/workflow/`. Follow `.agents/skills/feature-workflow/SKILL.md` for every phase.
-- Phases: `clarify -> spec -> plan -> implement -> verify -> pr -> judge -> done`. Clarifying questions are skipped only when the requirement says `do not ask me clarifying questions`. The main session orchestrates; spec, planning, implementation and verification run in `worker` subagents. Parallel plan tasks use subagent worktrees and merge back into the feature branch.
+- Phases: `clarify -> spec -> plan -> implement -> verify -> pr -> judge -> done`. Clarifying questions are asked with the `ask_user_question` tool (one question per call) and skipped only when the requirement says `do not ask me clarifying questions`. The main session orchestrates; spec, planning, implementation and verification run in `worker` subagents. Parallel plan tasks use subagent worktrees and merge back into the feature branch.
 - Supporting project skills live in `.agents/skills/`: `feature-workflow`, `backlog-board-sync`, Cloudflare `security-audit` for the judge gate, `library-skills`, and symlinked package skills (`fastapi`, `sqlmodel`).
 - No `.pi/prompts/` slash commands and no Superpowers dependency.
 

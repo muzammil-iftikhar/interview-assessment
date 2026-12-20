@@ -97,7 +97,7 @@ function slugify(text: string): string {
 function phaseInstruction(state: WorkflowState): string {
   switch (state.phase) {
     case "clarify":
-      return "Ask the user clarifying questions in one batch (unless the requirement says 'do not ask me clarifying questions'). Do not write the spec yet. After the user answers, call workflow_update with phase 'spec' and delegate the spec to a worker subagent.";
+      return "Use the ask_user_question tool to ask clarifying questions (one question per tool call; call it again for each additional question), unless the requirement says 'do not ask me clarifying questions'. Do not ask questions in plain chat and do not write the spec yet. After the user answers, call workflow_update with phase 'spec' and delegate the spec to a worker subagent.";
     case "spec":
       return "Delegate writing or updating the spec at " + state.specPath + " to a worker subagent. Then present the spec path to the user and wait for explicit approval. Do not create the plan until the user approves the spec.";
     case "plan":

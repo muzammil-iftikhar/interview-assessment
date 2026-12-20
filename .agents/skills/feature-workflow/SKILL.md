@@ -20,7 +20,8 @@ The extension injects the current branch and phase in `<FEATURE_WORKFLOW_STATE>`
 ## Phase 1: clarify
 
 - If the requirement contains `do not ask me clarifying questions`, skip straight to spec.
-- Otherwise spawn a `worker` (or `scout` for repo facts) to inspect the repo and draft 3-5 concrete clarifying questions; ask them in one batch.
+- Otherwise spawn a `worker` (or `scout` for repo facts) to inspect the repo and draft 3-5 concrete clarifying questions.
+- Ask every clarifying question with the `ask_user_question` tool — exactly one question per tool call; make additional `ask_user_question` calls for the remaining questions. Do not ask clarifying questions in plain chat.
 - Wait for the user's answers. Then call `workflow_update({ phase: "spec" })` and delegate the spec.
 
 ## Phase 2: spec
