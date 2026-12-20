@@ -181,7 +181,7 @@ note(s, "1:20-2:20  This is the feature workflow used in the demo. /feature --na
 # ---------------- Slide 4 — Architecture image ----------------
 s = prs.slides.add_slide(BLANK); bg(s, LIGHT)
 s.shapes.add_picture(IMG + "architecture.png", 0, 0, width=prs.slide_width, height=prs.slide_height)
-note(s, "2:20-3:10  Point top to bottom: (1) the agent workbench with the orchestrator, subagents and worktrees, live kanban, and MCP servers; (2) the quality gate: PR, CI, read-only judge using the Cloudflare security-audit skill, ACCEPT/REJECT, human merge, and the post-merge revert path; (3) runtime: browser → Traefik → FastAPI container serving the API and built React SPA → PostgreSQL 18. Emphasise that it's local Docker on purpose: no cloud dependency, fully reproducible.")
+note(s, "2:20-3:10  Point top to bottom: (1) the agent workbench with the pi orchestrator, worker subagents and worktrees, live Backlog board, and MCP servers; (2) delivery and governance: feature branch and PR, CI checks, the read-only Judge gate using the Cloudflare security-audit skill, ACCEPT/REJECT, human merge, post-merge audit, and Docker Hub publish; (3) local Docker Compose runtime: browser → Traefik → FastAPI container serving the API and built React SPA → PostgreSQL 18, with Playwright test profile. Emphasise local Docker on purpose: no cloud dependency, fully reproducible; local stack update is a manual pi pull after publish.")
 
 # ---------------- Slide 5 — Live evidence ----------------
 s = prs.slides.add_slide(BLANK); bg(s, LIGHT)
