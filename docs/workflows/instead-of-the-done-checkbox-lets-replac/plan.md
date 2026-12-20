@@ -158,11 +158,11 @@ Execution order: backend model -> Alembic migration -> backend pytest coverage -
   - Leave `AddItem.tsx` and `frontend/src/routes/_layout/items.tsx` unchanged; Add Item sends no status and the backend defaults it.
 
 - **Acceptance criteria:**
-  - [ ] Edit Item form validates status against the three allowed values.
-  - [ ] Dialog opens with the item's current status selected, defaulting to `pending` if missing.
-  - [ ] Saving sends `status` in the update payload and retains existing title/description/tags behavior.
-  - [ ] Status label is accessible as "Status" for Playwright interaction.
-  - [ ] Add Item dialog and items page remain unchanged.
+  - [x] Edit Item form validates status against the three allowed values.
+  - [x] Dialog opens with the item's current status selected, defaulting to `pending` if missing.
+  - [x] Saving sends `status` in the update payload and retains existing title/description/tags behavior.
+  - [x] Status label is accessible as "Status" for Playwright interaction.
+  - [x] Add Item dialog and items page remain unchanged.
 
 - **Tests to run / add:**
   - `cd frontend && bun run build && bun run lint`.
