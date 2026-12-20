@@ -82,9 +82,9 @@ Execution order: backend route -> backend pytest coverage -> regenerate OpenAPI 
   - Confirm the generated request type for `readItems` includes optional `status` accepting `"pending" | "in_progress" | "done"` / `ItemStatus`.
 
 - **Acceptance criteria:**
-  - [ ] Client is regenerated from the updated backend schema, not edited manually.
-  - [ ] `readItems` request types in `frontend/src/client/` accept optional `status` with the three allowed values.
-  - [ ] `cd frontend && bun run build && bun run lint` pass on the regenerated client.
+  - [x] Client is regenerated from the updated backend schema, not edited manually.
+  - [x] `readItems` request types in `frontend/src/client/` accept optional `status` with the three allowed values.
+  - [x] `cd frontend && bun run build && bun run lint` pass on the regenerated client.
 
 - **Tests to run / add:**
   - `bash scripts/generate-client.sh` (from repo root).
