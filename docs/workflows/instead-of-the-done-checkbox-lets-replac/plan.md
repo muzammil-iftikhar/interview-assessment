@@ -185,9 +185,9 @@ Execution order: backend model -> Alembic migration -> backend pytest coverage -
   - Target the row control using the accessible name added in Task 5 and/or a labelled Edit Item Status field.
 
 - **Acceptance criteria:**
-  - [ ] New tests cover default Pending, inline Done persistence after reload, inline In Progress, and Edit Item status change.
-  - [ ] Tests use the existing `Items management` auth setup and user flows.
-  - [ ] Existing tests in `frontend/tests/items.spec.ts` still pass.
+  - [x] New tests cover default Pending, inline Done persistence after reload, inline In Progress, and Edit Item status change.
+  - [x] Tests use the existing `Items management` auth setup and user flows.
+  - [x] Existing tests in `frontend/tests/items.spec.ts` still pass.
 
 - **Tests to run / add:**
   - Start the app stack (for example `docker compose run --rm backend bash scripts/prestart.sh` then `docker compose up -d --wait backend`, with frontend available on `http://localhost:5173`).
