@@ -178,6 +178,7 @@ jobs:
         if: steps.packet.outputs.nothing == 'false'
         env:
           SKILL_DIR: ${{ steps.prep.outputs.skill_dir }}
+          HEAD_SHA: ${{ github.event.pull_request.head.sha || github.sha }}
         run: |
           set -uo pipefail
           OUT="$RUNNER_TEMP/out"
@@ -200,6 +201,8 @@ jobs:
           {
             echo "## Judge verdict: $verdict"
             echo
+            echo "- Head commit: \`$HEAD_SHA\`"
+            echo "- Run: \`$GITHUB_RUN_ID\`"
             echo "- Security diff review gate exit: \`$sec\`"
             echo "- Edge-case review gate exit: \`$edge\`"
             echo
