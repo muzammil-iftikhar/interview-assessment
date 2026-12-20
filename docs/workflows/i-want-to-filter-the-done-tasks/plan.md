@@ -169,10 +169,10 @@ Execution order: backend route -> backend pytest coverage -> regenerate OpenAPI 
   - Confirm UI mutual exclusivity and empty states work end-to-end.
 
 - **Acceptance criteria:**
-  - [ ] Full backend test suite passes: `cd backend && uv run bash scripts/test.sh`.
-  - [ ] Frontend build and lint pass: `cd frontend && bun run build && bun run lint`.
-  - [ ] Playwright `frontend/tests/items.spec.ts` passes.
-  - [ ] All prior plan task checkboxes are satisfied and no out-of-scope behavior was added.
+  - [x] Full backend test suite passes: `cd backend && uv run bash scripts/test.sh`.
+  - [x] Frontend build and lint pass: `cd frontend && bun run build && bun run lint`.
+  - [x] Playwright `frontend/tests/items.spec.ts` passes.
+  - [x] All prior plan task checkboxes are satisfied and no out-of-scope behavior was added.
 
 - **Tests to run / add:**
   - `cd backend && uv run bash scripts/test.sh`
