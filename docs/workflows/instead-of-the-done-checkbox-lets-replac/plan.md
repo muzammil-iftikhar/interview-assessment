@@ -207,11 +207,11 @@ Execution order: backend model -> Alembic migration -> backend pytest coverage -
   - Confirm the generated client matches the backend schema and no unrelated files changed.
 
 - **Acceptance criteria:**
-  - [ ] Full backend test suite passes: `cd backend && uv run bash scripts/test.sh`.
-  - [ ] Migration backfill and downgrade/upgrade round-trip are verified against Postgres.
-  - [ ] Frontend build and lint pass: `cd frontend && bun run build && bun run lint`.
-  - [ ] Playwright `frontend/tests/items.spec.ts` passes.
-  - [ ] All prior plan task checkboxes are satisfied and no out-of-scope behavior (status filter, Add Item status UI, Done checkbox) was added.
+  - [x] Full backend test suite passes: `cd backend && uv run bash scripts/test.sh`.
+  - [x] Migration backfill and downgrade/upgrade round-trip are verified against Postgres.
+  - [x] Frontend build and lint pass: `cd frontend && bun run build && bun run lint`.
+  - [x] Playwright `frontend/tests/items.spec.ts` passes.
+  - [x] All prior plan task checkboxes are satisfied and no out-of-scope behavior (status filter, Add Item status UI, Done checkbox) was added.
 
 - **Tests to run / add:**
   - `cd backend && uv run bash scripts/test.sh`
