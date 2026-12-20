@@ -121,7 +121,15 @@ function Items() {
     }
   }
 
-  const handleStatusChange = (value: StatusFilter) => {
+  const handleStatusChange = (value: string) => {
+    if (
+      value !== "all" &&
+      value !== "pending" &&
+      value !== "in_progress" &&
+      value !== "done"
+    ) {
+      return
+    }
     setStatusFilter(value)
     if (value !== "all") {
       setTagFilter("")
