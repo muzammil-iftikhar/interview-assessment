@@ -142,6 +142,18 @@ export const columns: ColumnDef<DataTableFeatures, ItemPublic>[] = [
     },
   },
   {
+    id: "assigned",
+    accessorKey: "assigned",
+    header: "Assigned",
+    cell: ({ row }) => {
+      const assigned = row.original.assigned ?? ""
+      if (!assigned) {
+        return <span className="text-muted-foreground italic">Unassigned</span>
+      }
+      return <span>{assigned}</span>
+    },
+  },
+  {
     id: "status",
     header: "Status",
     cell: ({ row }) => <StatusCell item={row.original} />,
