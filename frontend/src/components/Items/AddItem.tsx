@@ -34,6 +34,10 @@ const formSchema = z.object({
   title: z.string().min(1, { message: "Title is required" }),
   description: z.string().optional(),
   tags: z.string().optional(),
+  assigned: z
+    .string()
+    .max(255, { message: "Assigned must be 255 characters or less" })
+    .optional(),
 })
 
 type FormData = z.infer<typeof formSchema>
@@ -58,6 +62,7 @@ const AddItem = () => {
       title: "",
       description: "",
       tags: "",
+      assigned: "",
     },
   })
 
@@ -76,7 +81,11 @@ const AddItem = () => {
   })
 
   const onSubmit = (data: FormData) => {
-    mutation.mutate({ ...data, tags: parseTags(data.tags) })
+    mutation.mutate({
+      ...data,
+      tags: parseTags(data.tags),
+      assigned: data.assigned ?? "",
+    })
   }
 
   return (
@@ -144,6 +153,20 @@ const AddItem = () => {
                         type="text"
                         {...field}
                       />
+                    </FormControl>
+                    <FormMessage />
+                  </FormItem>
+                )}
+              />
+
+              <FormField
+                control={form.control}
+                name="assigned"
+                render={({ field }) => (
+                  <FormItem>
+                    <FormLabel>Assigned</FormLabel>
+                    <FormControl>
+                      <Input placeholder="Assigned" type="text" {...field} />
                     </FormControl>
                     <FormMessage />
                   </FormItem>
