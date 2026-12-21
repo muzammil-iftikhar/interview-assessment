@@ -176,6 +176,7 @@ def _create_item(
     tags: list[str],
     title: str | None = None,
     status: str | None = None,
+    assigned: str | None = None,
 ) -> dict:
     data: dict = {
         "title": title or random_lower_string(),
@@ -184,6 +185,8 @@ def _create_item(
     }
     if status is not None:
         data["status"] = status
+    if assigned is not None:
+        data["assigned"] = assigned
     response = client.post(
         f"{settings.API_V1_STR}/items/",
         headers=headers,
@@ -906,3 +909,274 @@ def test_read_items_filter_by_status_paginates_and_counts(
     assert first_ids.isdisjoint(second_ids)
     assert first_ids | second_ids == done_ids
     assert pending["id"] not in first_ids | second_ids
+
+
+def _stored_assigned(db: Session, item_id: str) -> str:
+    db.expire_all()
+    stored = db.get(Item, uuid.UUID(item_id))
+    assert stored is not None
+    return stored.assigned
+
+
+def test_create_item_defaults_assigned_to_empty(
+    client: TestClient, superuser_token_headers: dict[str, str], db: Session
+) -> None:
+    data = {"title": random_lower_string(), "description": "No assigned"}
+    response = client.post(
+        f"{settings.API_V1_STR}/items/",
+        headers=superuser_token_headers,
+        json=data,
+    )
+    assert response.status_code == 200
+    content = response.json()
+    assert content["assigned"] == ""
+    assert _stored_assigned(db, content["id"]) == ""
+
+    read_response = client.get(
+        f"{settings.API_V1_STR}/items/{content['id']}",
+        headers=superuser_token_headers,
+    )
+    assert read_response.status_code == 200
+    assert read_response.json()["assigned"] == ""
+
+
+def test_create_item_trims_assigned(
+    client: TestClient, superuser_token_headers: dict[str, str], db: Session
+) -> None:
+    content = _create_item(
+        client, superuser_token_headers, tags=[], assigned="  Alice  "
+    )
+    assert content["assigned"] == "Alice"
+    assert _stored_assigned(db, content["id"]) == "Alice"
+
+    read_response = client.get(
+        f"{settings.API_V1_STR}/items/{content['id']}",
+        headers=superuser_token_headers,
+    )
+    assert read_response.status_code == 200
+    assert read_response.json()["assigned"] == "Alice"
+
+
+@pytest.mark.parametrize("assigned", ["", "   ", "\t\n"])
+def test_create_item_normalizes_empty_assigned(
+    client: TestClient,
+    superuser_token_headers: dict[str, str],
+    db: Session,
+    assigned: str,
+) -> None:
+    content = _create_item(client, superuser_token_headers, tags=[], assigned=assigned)
+    assert content["assigned"] == ""
+    assert _stored_assigned(db, content["id"]) == ""
+
+
+def test_create_item_rejects_null_assigned(
+    client: TestClient, superuser_token_headers: dict[str, str]
+) -> None:
+    baseline = client.get(
+        f"{settings.API_V1_STR}/items/", headers=superuser_token_headers
+    )
+    assert baseline.status_code == 200
+    baseline_count = baseline.json()["count"]
+
+    response = client.post(
+        f"{settings.API_V1_STR}/items/",
+        headers=superuser_token_headers,
+        json={
+            "title": random_lower_string(),
+            "description": "Null assigned",
+            "assigned": None,
+        },
+    )
+    assert response.status_code == 422
+
+    after = client.get(f"{settings.API_V1_STR}/items/", headers=superuser_token_headers)
+    assert after.status_code == 200
+    assert after.json()["count"] == baseline_count
+
+
+def test_create_item_assigned_max_length(
+    client: TestClient, superuser_token_headers: dict[str, str], db: Session
+) -> None:
+    max_value = "a" * 255
+    content = _create_item(
+        client,
+        superuser_token_headers,
+        tags=[],
+        assigned=f"  {max_value}  ",
+    )
+    assert content["assigned"] == max_value
+    assert _stored_assigned(db, content["id"]) == max_value
+
+    too_long = "b" * 256
+    padded_too_long = "  " + "b" * 256 + "  "
+    for invalid in (too_long, padded_too_long):
+        response = client.post(
+            f"{settings.API_V1_STR}/items/",
+            headers=superuser_token_headers,
+            json={
+                "title": random_lower_string(),
+                "description": "Too long",
+                "assigned": invalid,
+            },
+        )
+        assert response.status_code == 422
+
+
+def test_update_item_trims_assigned_and_persists(
+    client: TestClient, superuser_token_headers: dict[str, str], db: Session
+) -> None:
+    item = _create_item(client, superuser_token_headers, tags=[], assigned="Alice")
+    response = client.put(
+        f"{settings.API_V1_STR}/items/{item['id']}",
+        headers=superuser_token_headers,
+        json={"assigned": "  Carol  "},
+    )
+    assert response.status_code == 200
+    assert response.json()["assigned"] == "Carol"
+    assert _stored_assigned(db, item["id"]) == "Carol"
+
+    read_response = client.get(
+        f"{settings.API_V1_STR}/items/{item['id']}",
+        headers=superuser_token_headers,
+    )
+    assert read_response.status_code == 200
+    assert read_response.json()["assigned"] == "Carol"
+
+
+def test_update_item_without_assigned_preserves_assigned(
+    client: TestClient, superuser_token_headers: dict[str, str], db: Session
+) -> None:
+    item = _create_item(
+        client, superuser_token_headers, tags=["keep"], assigned="Alice"
+    )
+    response = client.put(
+        f"{settings.API_V1_STR}/items/{item['id']}",
+        headers=superuser_token_headers,
+        json={
+            "title": "Updated title",
+            "tags": ["updated"],
+            "status": "in_progress",
+        },
+    )
+    assert response.status_code == 200
+    content = response.json()
+    assert content["title"] == "Updated title"
+    assert content["tags"] == ["updated"]
+    assert content["status"] == "in_progress"
+    assert content["assigned"] == "Alice"
+    assert _stored_assigned(db, item["id"]) == "Alice"
+
+
+@pytest.mark.parametrize("cleared", ["", "   ", "\t\n"])
+def test_update_item_clears_assigned(
+    client: TestClient,
+    superuser_token_headers: dict[str, str],
+    db: Session,
+    cleared: str,
+) -> None:
+    item = _create_item(client, superuser_token_headers, tags=[], assigned="Alice")
+    response = client.put(
+        f"{settings.API_V1_STR}/items/{item['id']}",
+        headers=superuser_token_headers,
+        json={"assigned": cleared},
+    )
+    assert response.status_code == 200
+    assert response.json()["assigned"] == ""
+    assert _stored_assigned(db, item["id"]) == ""
+
+    read_response = client.get(
+        f"{settings.API_V1_STR}/items/{item['id']}",
+        headers=superuser_token_headers,
+    )
+    assert read_response.status_code == 200
+    assert read_response.json()["assigned"] == ""
+
+
+def test_update_item_rejects_null_assigned(
+    client: TestClient, superuser_token_headers: dict[str, str], db: Session
+) -> None:
+    item = _create_item(client, superuser_token_headers, tags=[], assigned="Alice")
+    response = client.put(
+        f"{settings.API_V1_STR}/items/{item['id']}",
+        headers=superuser_token_headers,
+        json={"assigned": None},
+    )
+    assert response.status_code == 422
+    assert _stored_assigned(db, item["id"]) == "Alice"
+
+    read_response = client.get(
+        f"{settings.API_V1_STR}/items/{item['id']}",
+        headers=superuser_token_headers,
+    )
+    assert read_response.status_code == 200
+    assert read_response.json()["assigned"] == "Alice"
+
+
+def test_update_item_rejects_over_length_assigned(
+    client: TestClient, superuser_token_headers: dict[str, str], db: Session
+) -> None:
+    item = _create_item(client, superuser_token_headers, tags=[], assigned="Alice")
+    too_long = "c" * 256
+    padded_too_long = "  " + "c" * 256 + "  "
+    for invalid in (too_long, padded_too_long):
+        response = client.put(
+            f"{settings.API_V1_STR}/items/{item['id']}",
+            headers=superuser_token_headers,
+            json={"assigned": invalid},
+        )
+        assert response.status_code == 422
+        assert _stored_assigned(db, item["id"]) == "Alice"
+
+        read_response = client.get(
+            f"{settings.API_V1_STR}/items/{item['id']}",
+            headers=superuser_token_headers,
+        )
+        assert read_response.status_code == 200
+        assert read_response.json()["assigned"] == "Alice"
+
+
+def test_update_item_assigned_permissions(
+    client: TestClient,
+    normal_user_token_headers: dict[str, str],
+    db: Session,
+) -> None:
+    own_item = _create_item(
+        client, normal_user_token_headers, tags=[], assigned="Alice"
+    )
+    response = client.put(
+        f"{settings.API_V1_STR}/items/{own_item['id']}",
+        headers=normal_user_token_headers,
+        json={"assigned": "  Bob  "},
+    )
+    assert response.status_code == 200
+    assert response.json()["assigned"] == "Bob"
+    assert _stored_assigned(db, own_item["id"]) == "Bob"
+
+    other_user = create_random_user(db)
+    other_item = crud.create_item(
+        session=db,
+        item_in=ItemCreate(
+            title=random_lower_string(),
+            description="other owner",
+            assigned="Other",
+        ),
+        owner_id=other_user.id,
+    )
+
+    response = client.put(
+        f"{settings.API_V1_STR}/items/{other_item.id}",
+        headers=normal_user_token_headers,
+        json={"assigned": "Hacked"},
+    )
+    assert response.status_code == 403
+    assert response.json()["detail"] == "Not enough permissions"
+    assert _stored_assigned(db, str(other_item.id)) == "Other"
+
+    response = client.get(
+        f"{settings.API_V1_STR}/items/",
+        headers=normal_user_token_headers,
+    )
+    assert response.status_code == 200
+    returned_ids = [item["id"] for item in response.json()["data"]]
+    assert own_item["id"] in returned_ids
+    assert str(other_item.id) not in returned_ids

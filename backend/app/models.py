@@ -92,6 +92,14 @@ class ItemBase(SQLModel):
     description: str | None = Field(default=None, max_length=255)
     tags: list[str] = Field(default_factory=list)
     status: ItemStatus = Field(default=ItemStatus.PENDING)
+    assigned: str = Field(default="", max_length=255)
+
+    @field_validator("assigned", mode="before")
+    @classmethod
+    def _strip_assigned(cls, assigned: object) -> object:
+        if isinstance(assigned, str):
+            return assigned.strip()
+        return assigned
 
 
 # Properties to receive on item creation
@@ -108,6 +116,16 @@ class ItemUpdate(SQLModel):
     description: str | None = Field(default=None, max_length=255)
     tags: list[str] | None = Field(default=None)
     status: ItemStatus | None = None
+    assigned: str | None = Field(default=None, max_length=255)
+
+    @field_validator("assigned", mode="before")
+    @classmethod
+    def _validate_assigned(cls, assigned: object) -> object:
+        if assigned is None:
+            raise ValueError("assigned cannot be null")
+        if isinstance(assigned, str):
+            return assigned.strip()
+        return assigned
 
     @field_validator("tags", mode="after")
     @classmethod
@@ -146,6 +164,14 @@ class Item(ItemBase, table=True):
             String,
             nullable=False,
             server_default=text("'pending'"),
+        ),
+    )
+    assigned: str = Field(
+        default="",
+        sa_column=Column(
+            String(255),
+            nullable=False,
+            server_default=text("''"),
         ),
     )
 

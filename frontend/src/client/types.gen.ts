@@ -61,6 +61,10 @@ export type ItemCreate = {
      */
     tags?: Array<string>;
     status?: ItemStatus;
+    /**
+     * Assigned
+     */
+    assigned?: string;
 };
 
 /**
@@ -80,6 +84,10 @@ export type ItemPublic = {
      */
     tags?: Array<string>;
     status?: ItemStatus;
+    /**
+     * Assigned
+     */
+    assigned?: string;
     /**
      * Id
      */
@@ -116,6 +124,10 @@ export type ItemUpdate = {
      */
     tags?: Array<string> | null;
     status?: ItemStatus | null;
+    /**
+     * Assigned
+     */
+    assigned?: string | null;
 };
 
 /**

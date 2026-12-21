@@ -388,6 +388,93 @@ test.describe("Items management", () => {
     })
   })
 
+  test.describe("Assigned", () => {
+    const createItem = async (page: Page, assigned?: string) => {
+      const title = randomItemTitle()
+      await page.getByRole("button", { name: "Add Item" }).click()
+      await page.getByLabel("Title").fill(title)
+      if (assigned !== undefined) {
+        await page.getByLabel("Assigned").fill(assigned)
+      }
+      await page.getByRole("button", { name: "Save" }).click()
+      await expect(page.getByText("Item created successfully")).toBeVisible()
+      await expect(page.getByRole("dialog")).not.toBeVisible()
+      const row = page.getByRole("row").filter({ hasText: title })
+      await expect(row).toBeVisible()
+      return { title, row }
+    }
+
+    const openEditDialog = async (page: Page, title: string) => {
+      const row = page.getByRole("row").filter({ hasText: title })
+      await row.getByRole("button").last().click()
+      await page.getByRole("menuitem", { name: "Edit Item" }).click()
+      return { row, dialog: page.getByRole("dialog") }
+    }
+
+    test("Create an item with Assigned shows the value in the Assigned column", async ({
+      page,
+    }) => {
+      const { row } = await createItem(page, "  Alice  ")
+
+      await expect(row.getByText("Alice", { exact: true })).toBeVisible()
+    })
+
+    test("Create an item without Assigned shows Unassigned", async ({
+      page,
+    }) => {
+      const { row } = await createItem(page)
+
+      await expect(row.getByText("Unassigned", { exact: true })).toBeVisible()
+    })
+
+    test("Edit item Assigned updates the column, reopens with stored value, and persists after reload", async ({
+      page,
+    }) => {
+      const { title, row } = await createItem(page, "Alice")
+
+      await row.getByRole("button").last().click()
+      await page.getByRole("menuitem", { name: "Edit Item" }).click()
+      const dialog = page.getByRole("dialog")
+      const assignedInput = dialog.getByLabel("Assigned")
+      await expect(assignedInput).toHaveValue("Alice")
+
+      await assignedInput.fill("Bob")
+      await page.getByRole("button", { name: "Save" }).click()
+
+      await expect(page.getByText("Item updated successfully")).toBeVisible()
+      await expect(dialog).not.toBeVisible()
+      await expect(row.getByText("Bob", { exact: true })).toBeVisible()
+      await expect(row.getByText("Alice", { exact: true })).not.toBeVisible()
+
+      await row.getByRole("button").last().click()
+      await page.getByRole("menuitem", { name: "Edit Item" }).click()
+      const reopenedDialog = page.getByRole("dialog")
+      await expect(reopenedDialog.getByLabel("Assigned")).toHaveValue("Bob")
+      await reopenedDialog.getByRole("button", { name: "Cancel" }).click()
+      await expect(reopenedDialog).not.toBeVisible()
+
+      await page.reload()
+      const reloadedRow = page.getByRole("row").filter({ hasText: title })
+      await expect(reloadedRow.getByText("Bob", { exact: true })).toBeVisible()
+    })
+
+    test("Clearing Assigned in Edit Item shows Unassigned", async ({
+      page,
+    }) => {
+      const { title } = await createItem(page, "Alice")
+      const { row, dialog } = await openEditDialog(page, title)
+
+      await expect(dialog.getByLabel("Assigned")).toHaveValue("Alice")
+      await dialog.getByLabel("Assigned").fill("")
+      await page.getByRole("button", { name: "Save" }).click()
+
+      await expect(page.getByText("Item updated successfully")).toBeVisible()
+      await expect(dialog).not.toBeVisible()
+      await expect(row.getByText("Unassigned", { exact: true })).toBeVisible()
+      await expect(row.getByText("Alice", { exact: true })).not.toBeVisible()
+    })
+  })
+
   test.describe("Edit and Delete", () => {
     let itemTitle: string
 
