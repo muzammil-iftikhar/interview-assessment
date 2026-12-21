@@ -41,6 +41,10 @@ const formSchema = z.object({
   title: z.string().min(1, { message: "Title is required" }),
   description: z.string().optional(),
   tags: z.string().optional(),
+  assigned: z
+    .string()
+    .max(255, { message: "Assigned must be 255 characters or less" })
+    .optional(),
   status: z.enum(["pending", "done", "in_progress"], {
     message: "Status is required",
   }),
@@ -75,6 +79,7 @@ const EditItem = ({ item, onSuccess }: EditItemProps) => {
       title: item.title,
       description: item.description ?? undefined,
       tags: ((item as ItemPublicWithTags).tags ?? []).join(", "),
+      assigned: item.assigned ?? "",
       status: item.status ?? "pending",
     },
   })
@@ -94,7 +99,11 @@ const EditItem = ({ item, onSuccess }: EditItemProps) => {
   })
 
   const onSubmit = (data: FormData) => {
-    mutation.mutate({ ...data, tags: parseTags(data.tags) })
+    mutation.mutate({
+      ...data,
+      tags: parseTags(data.tags),
+      assigned: data.assigned ?? "",
+    })
   }
 
   return (
@@ -158,6 +167,20 @@ const EditItem = ({ item, onSuccess }: EditItemProps) => {
                         type="text"
                         {...field}
                       />
+                    </FormControl>
+                    <FormMessage />
+                  </FormItem>
+                )}
+              />
+
+              <FormField
+                control={form.control}
+                name="assigned"
+                render={({ field }) => (
+                  <FormItem>
+                    <FormLabel>Assigned</FormLabel>
+                    <FormControl>
+                      <Input placeholder="Assigned" type="text" {...field} />
                     </FormControl>
                     <FormMessage />
                   </FormItem>
